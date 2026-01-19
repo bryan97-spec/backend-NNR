@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dcaksgc7nope0"]
+
+[node name="Background" type="Node2D"]
+
+[node name="ColorRect" type="ColorRect" parent="."]
+offset_right = 2044.0
+offset_bottom = 1092.0
+color = Color(0.5568628, 0.49803922, 0.44705883, 1)

@@ -1,0 +1,23 @@
+# Godot 4 project ignore file
+.godot/
+*.translation
+export_presets.cfg.remap
+
+# Additional temporary files and OS-specific files
+*.tmp
+*.temp
+.DS_Store             # macOS system files
+.AppleDouble          # macOS system files
+Icon?                 # macOS system files
+._*                   # macOS system files
+.Spotlight-V100       # macOS system files
+.Trashes              # macOS system files
+Thumbs.db             # Windows image cache
+ehthumbs.db           # Windows image cache
+Desktop.ini           # Windows system files
+$RECYCLE.BIN/         # Windows Recycle Bin directory
+*.user                # User-specific configuration files (e.g., for IDEs)
+*.suo                 # Visual Studio Solution User Options
+.vscode/              # VS Code workspace/cache folder (optional, if you don't share workspace settings)
+.idea/                # JetBrains IDEs project/cache folder
+build/                # Common directory for build outputs

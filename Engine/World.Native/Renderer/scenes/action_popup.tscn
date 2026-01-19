@@ -1,0 +1,47 @@
+[gd_scene load_steps=5 format=3 uid="uid://6esisga5rian"]
+
+[ext_resource type="PackedScene" uid="uid://cv1drlym02qlt" path="res://ActionPopup.tscn" id="1_rpwun"]
+[ext_resource type="Script" uid="uid://ch87mer72fl0q" path="res://scripts/modules/ui/ActionPopup.gd" id="2_36slg"]
+[ext_resource type="Theme" uid="uid://dwrcdrtpdwgdh" path="res://themes/GoldCircleButton.theme" id="2_fo4yl"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_thxjv"]
+bg_color = Color(0, 0, 0, 0)
+
+[node name="ActionPopup" instance=ExtResource("1_rpwun")]
+offset_left = 124.0
+offset_top = 64.0
+offset_right = 233.0
+offset_bottom = 295.0
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_thxjv")
+script = ExtResource("2_36slg")
+
+[node name="VBoxContainer" parent="." index="0"]
+layout_mode = 1
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 118.0
+offset_bottom = 212.0
+
+[node name="BtnAction1" parent="VBoxContainer" index="0"]
+custom_minimum_size = Vector2(50, 50)
+theme = ExtResource("2_fo4yl")
+
+[node name="BtnAction2" parent="VBoxContainer" index="1"]
+custom_minimum_size = Vector2(50, 50)
+theme = ExtResource("2_fo4yl")
+text = "S
+"
+
+[node name="BtnAction3" parent="VBoxContainer" index="2"]
+custom_minimum_size = Vector2(50, 50)
+theme = ExtResource("2_fo4yl")
+text = "R
+"
+
+[node name="BtnAction4" parent="VBoxContainer" index="3"]
+custom_minimum_size = Vector2(50, 50)
+theme = ExtResource("2_fo4yl")
+text = "E
+"

@@ -1,0 +1,51 @@
+[gd_scene load_steps=4 format=3 uid="uid://cgl1a5w1ibp0x"]
+
+[ext_resource type="Script" uid="uid://cl2fegdnyxxoi" path="res://scripts/modules/ui/ControlPanel.gd" id="1_k6njy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k6njy"]
+bg_color = Color(0.00033941193, 0.00033941193, 0.0003591192, 0.78039217)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9918007, 0.9908778, 0.99142784, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_smcf5"]
+bg_color = Color(0.7435196, 0.5954152, 9.62615e-07, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+
+[node name="ControlPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 4
+size_flags_vertical = 8
+mouse_filter = 1
+script = ExtResource("1_k6njy")
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(1000, 60)
+layout_direction = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 291.0
+offset_top = 705.0
+offset_right = 1291.0
+offset_bottom = 765.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+mouse_filter = 1
+theme_override_styles/background = SubResource("StyleBoxFlat_k6njy")
+theme_override_styles/fill = SubResource("StyleBoxFlat_smcf5")
+step = 0.1
+value = 50.0

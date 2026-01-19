@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3 uid="uid://34te3qfsxmnj"]
+
+[ext_resource type="Script" uid="uid://cgp62ayelvdn6" path="res://scripts/modules/ui/player_item.gd" id="1_rfjt2"]
+
+[node name="PlayerItem" type="HBoxContainer"]
+theme_override_constants/separation = 8
+script = ExtResource("1_rfjt2")
+
+[node name="Dot" type="ColorRect" parent="."]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+color = Color(0.57832044, 0.5431785, 0.0048879664, 1)
+
+[node name="LblName" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 1
+text = "Player123"
