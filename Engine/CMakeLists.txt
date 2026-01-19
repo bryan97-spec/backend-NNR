@@ -12,17 +12,17 @@ add_executable(engine_server
     App/AsioEngineServer.cpp
 )
 
-target_include_directories(asio_websocket_server PRIVATE
+target_include_directories(engine_server PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/libs/asio-1.30.2/include
 )
 
-target_compile_definitions(asio_websocket_server PRIVATE
+target_compile_definitions(engine_server PRIVATE
     ASIO_STANDALONE
 )
 
 find_package(Threads REQUIRED)
 
-target_link_libraries(asio_websocket_server PRIVATE Threads::Threads)
+target_link_libraries(engine_server PRIVATE Threads::Threads)
 
 set(WORLD_LOGIC_SOURCES
     World.Native/src/ActionManager.cpp
@@ -34,7 +34,6 @@ set(WORLD_LOGIC_SOURCES
     World.Native/src/TerritoryManager.cpp
     World.Native/src/TickThread.cpp
     World.Native/src/WorldLogicCore.cpp
-    World.Native/src/Player.cpp
 )
 
 add_library(world_logic_core ${WORLD_LOGIC_SOURCES})
@@ -43,7 +42,7 @@ target_include_directories(world_logic_core PUBLIC
 )
 target_link_libraries(world_logic_core PRIVATE Threads::Threads)
 
-target_link_libraries(asio_websocket_server PRIVATE world_logic_core)
+target_link_libraries(engine_server PRIVATE world_logic_core)
 
 target_compile_definitions(world_logic_core PUBLIC
     SERVER_PACKAGE
