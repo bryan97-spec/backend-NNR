@@ -20,11 +20,12 @@ BoundaryManager::BoundaryManager(int w, int h)
 //    return (current == &buffer1) ? &buffer2 : &buffer1;
 //}
 
-std::vector<int> BoundaryManager::_getBoundary(int owner, int neighbor, const BoundaryData& boundaries)
+std::vector<int> BoundaryManager::_getBoundary(int owner, int neighbor)
 {
     uint16_t key = _makeKey(owner, neighbor);
-    auto it = boundaries.find(key);
-    if (it == boundaries.end())
+    //BoundaryData* write = getWriteBuffer();
+    auto it = _boundaries.find(key);
+    if (it == _boundaries.end())
         return {};
 
     // Convert set → vector (same behavior as before)

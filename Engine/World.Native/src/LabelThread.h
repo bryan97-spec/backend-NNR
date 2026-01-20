@@ -3,6 +3,12 @@
 
 class WorldLogicCore;
 
+struct LabelPos {
+    int tileIndex = -1;
+    int size = 0;
+};
+
+
 #ifdef SERVER_PACKAGE
 class LabelThread : public ThreadBase {
 public:

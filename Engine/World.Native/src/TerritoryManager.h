@@ -1,10 +1,7 @@
 #pragma once
 #include <vector>
+#include "ReadOnlyWrapper.h"
 
-#include <Datatypes/ReadOnlyWrapper.h>
-#include <Datatypes/type.h>
-
-using namespace datatypes;
 
 #ifdef SERVER_PACKAGE
 class TerritoryManager
@@ -22,7 +19,7 @@ public:
     void clear_territories() { std::fill(_player_territories.begin(), _player_territories.end(), 0); }
 
     std::vector<int> GetTerritories(AllowInTickThread allowInTickThread);
-    int GetPlayerTerritory(AllowInTickThread allowInTickThread, PlayerId player_id);
+    int GetPlayerTerritory(AllowInTickThread allowInTickThread, int player_id);
 
 
 

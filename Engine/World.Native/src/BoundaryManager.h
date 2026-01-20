@@ -10,13 +10,12 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-#include <Datatypes/ReadOnlyWrapper.h>
-#include <Datatypes/type.h>
 
-using namespace datatypes;
 // =======================
 // Project Headers
 // =======================
+#include "ReadOnlyWrapper.h"
+
 
 // ============================================================================
 // BoundaryManager
@@ -41,7 +40,7 @@ public:
         int neighbor
     )
     {
-        return _getBoundary(owner, neighbor, _boundaries);
+        return _getBoundary(owner, neighbor);
     }
 
     void InsertCell(
@@ -74,33 +73,6 @@ public:
         return _updateBoundary(owner, neighbor, newCells);
     }
 
-    const BoundaryData& GetBoundaries(AllowInTickThread allowInTickThread) {
-        return _boundaries;
-    }
-
-
-    // =======================
-    // Public Helpers
-    // =======================
-    std::vector<int> static GetBoundary(int owner, int neighbor, const BoundaryData& boundaries) {
-        return _getBoundary(owner, neighbor, boundaries);
-    }
-
-    /// <summary>
-    /// auto [a, b] = _splitKey(key);
-    /// std::cout << "a=" << PlayerId(a) << ", b=" << PlayerId(b) << std::endl;
-    /// </summary>
-    /// <param name="key"> boundary key </param>
-    /// <returns></returns>
-    inline static std::pair<PlayerId, PlayerId> _splitKey(uint16_t key)
-    {
-        return {
-            static_cast<PlayerId>(key >> 8),  // owner
-            static_cast<PlayerId>(key & 0xFF)    // neighbor
-        };
-    }
-
-
 private:
     friend class TickThread;
 
@@ -113,7 +85,7 @@ private:
     // =======================
     // Boundary Storage
     // =======================
-    BoundaryData _boundaries;
+    std::unordered_map<uint16_t, std::unordered_set<int>> _boundaries;
     std::unordered_set<uint16_t> _keys;
 
     // =======================
@@ -124,6 +96,7 @@ private:
         return _keys;
     }
 
+    std::vector<int> _getBoundary(int owner, int neighbor);
 
     // =======================
     // Cell Mutations
@@ -146,20 +119,18 @@ private:
         const std::vector<int>& newCells
     );
 
-    void _clear();
-
     // =======================
-    // Private Helpers
+    // Helpers
     // =======================
     bool _hasBoundary(int owner, int neighbor) const;
+    void _clear();
     void _removeCellFromAll(int owner, int cellIndex);
-    inline static BoundaryKey _makeKey(PlayerId owner, PlayerId neighbor)
+
+    //void copyWriterToReader();
+    //std::string to_string() const;
+
+    inline uint16_t _makeKey(int a, int b) const
     {
-        return (BoundaryKey(owner) << 8) | BoundaryKey(neighbor);
+        return (uint16_t(a) << 8) | uint16_t(b);
     }
-
-    
-
-    std::vector<int> static _getBoundary(int owner, int neighbor, const BoundaryData& boundaries);
-
 };

@@ -11,10 +11,34 @@
 // =======================
 // Project Headers
 // =======================
-#include <Datatypes/type.h>
-#include <Datatypes/ReadOnlyWrapper.h>
+#include "ReadOnlyWrapper.h"
 
-using namespace datatypes;
+// =======================
+// Data Structures
+// =======================
+struct Position
+{
+    int x = 0;
+    int y = 0;
+};
+
+struct PlayerAction
+{
+    int from_player;      // who
+    int to_player = 0;    // whom
+    int amount = 0;       // amount
+    int action_type;      // 0: init, 1: attack, 2: send, ...
+    int tick = 0;
+
+    Position From;
+    Position To;
+};
+
+struct TickBoundaryActions
+{
+    int tick_id;
+    std::vector<PlayerAction> boundary_actions;
+};
 
 // ============================================================================
 // ActionManager

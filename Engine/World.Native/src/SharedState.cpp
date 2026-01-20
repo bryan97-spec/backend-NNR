@@ -1,79 +1,61 @@
 #include "SharedState.h"
+#include "ReadOnlyWrapper.h"
 #include "ActionManager.h"
-
-#include <atomic>
 #include <optional>
+#include <atomic>
 
 // ===== READ APIs =====
 
-ThreadReadOnly<WorldData>
+ThreadReadOnly<SharedState::WorldData>
 SharedState::ReadWorld() const
 {
     auto p = std::atomic_load_explicit(&_world_ptr, std::memory_order_acquire);
-    return ThreadReadOnly<WorldData>(std::move(p));
+    return ThreadReadOnly<SharedState::WorldData>(std::move(p));
 }
 
-ThreadReadOnly<PlayersData>
-SharedState::ReadPlayers() const
-{
-    auto p = std::atomic_load_explicit(&_players_ptr, std::memory_order_acquire);
-    return ThreadReadOnly<PlayersData>(std::move(p));
-}
-
-ThreadReadOnly<ArmyData>
+ThreadReadOnly<SharedState::ArmyData>
 SharedState::ReadArmyAvailable() const
 {
     auto p = std::atomic_load_explicit(&_player_armies_available_ptr, std::memory_order_acquire);
-    return ThreadReadOnly<ArmyData>(std::move(p));
+    return ThreadReadOnly<SharedState::ArmyData>(std::move(p));
 }
 
-ThreadReadOnly<ArmyData>
+ThreadReadOnly<SharedState::ArmyData>
 SharedState::ReadArmyOutside() const
 {
     auto p = std::atomic_load_explicit(&_player_armies_outside_ptr, std::memory_order_acquire);
-    return ThreadReadOnly<ArmyData>(std::move(p));
+    return ThreadReadOnly<SharedState::ArmyData>(std::move(p));
 }
 
-ThreadReadOnly<BoundaryKeySet>
+ThreadReadOnly<SharedState::BoundaryKeySet>
 SharedState::ReadKeys() const
 {
     auto p = std::atomic_load_explicit(&_keys_ptr, std::memory_order_acquire);
-    return ThreadReadOnly<BoundaryKeySet>(std::move(p));
+    return ThreadReadOnly<SharedState::BoundaryKeySet>(std::move(p));
 }
 
-ThreadReadOnly<ActionData>
+ThreadReadOnly<SharedState::ActionData>
 SharedState::ConsumeTickActions()
 {
-    auto p = std::atomic_exchange_explicit(
-        &_tick_actions,
+    auto p = std::atomic_exchange_explicit(&_tick_actions,
         std::shared_ptr<const ActionData>{},
-        std::memory_order_acq_rel
-    );
-    return ThreadReadOnly<ActionData>(std::move(p));
+        std::memory_order_acq_rel);
+    return ThreadReadOnly<SharedState::ActionData>(std::move(p));
 }
 
-ThreadReadOnly<LabelPosData>
+ThreadReadOnly<SharedState::LabelPosData>
 SharedState::ReadLabelPos() const
 {
     auto p = std::atomic_load_explicit(&_label_pos, std::memory_order_acquire);
-    return ThreadReadOnly<LabelPosData>(std::move(p));
+    return ThreadReadOnly<SharedState::LabelPosData>(std::move(p));
 }
 
-ThreadReadOnly<TerritoryData>
+ThreadReadOnly<SharedState::TerritoryData>
 SharedState::ReadPlayerTerritories() const
 {
     auto p = std::atomic_load_explicit(&_player_territories, std::memory_order_acquire);
-    return ThreadReadOnly<TerritoryData>(std::move(p));
+    return ThreadReadOnly<SharedState::TerritoryData>(std::move(p));
 }
-
-#ifndef SERVER_PACKAGE
-ThreadReadOnly<BoundaryData>
-SharedState::ReadBoundaries() const
-{
-    auto p = std::atomic_load_explicit(&_boundaries_ptr, std::memory_order_acquire);
-    return ThreadReadOnly<BoundaryData>(std::move(p));
-}
-#endif
 
 GameState SharedState::ReadGameState() const
 {
@@ -85,16 +67,18 @@ void SharedState::SetGameState(GameState state)
     _game_state.store(state, std::memory_order_release);
 }
 
-int SharedState::ReadTickId() const
+int SharedState::ReadTick() const
 {
-    auto p = std::atomic_load_explicit(&_tick_id, std::memory_order_acquire);
-    return p ? *p : 0;
+    return _tick_counter.load(std::memory_order_acquire);
 }
 
 // ===== WRITE APIs (friend only) =====
 
 void SharedState::_publishWorld(const WorldData& data, AllowInTickThread)
 {
+    if (data.size() == 0) {
+        int a = 1;
+    }
     auto next = std::make_shared<const WorldData>(data);
     std::atomic_store_explicit(&_world_ptr, next, std::memory_order_release);
 }
@@ -119,28 +103,12 @@ void SharedState::_publishLabelPos(const LabelPosData& pos, AllowInLabelThread)
     std::atomic_store_explicit(&_label_pos, next, std::memory_order_release);
 }
 
-void SharedState::_publishPlayers(const PlayersData& data, AllowInTickThread)
+
+
+
+void SharedState::_incrementTick(AllowInTickThread)
 {
-    auto next = std::make_shared<const PlayersData>(data);
-    std::atomic_store_explicit(&_players_ptr, next, std::memory_order_release);
-}
-
-
-#ifndef SERVER_PACKAGE
-void SharedState::_publishBoundaries(const BoundaryData& boundaries, AllowInTickThread)
-{
-    auto next = std::make_shared<const BoundaryData>(boundaries);
-    std::atomic_store_explicit(&_boundaries_ptr, std::move(next), std::memory_order_release);
-}
-#endif
-
-void SharedState::_publishTickId(AllowInTickThread, int tick_id)
-{
-    auto next = std::make_shared<int>(tick_id);
-    std::atomic_store_explicit(&_tick_id, std::move(next), std::memory_order_release);
-
-    // Keep the client helper in sync (used by PublishBoundaryActions)
-    _tick_counter.store(tick_id, std::memory_order_release);
+    _tick_counter.fetch_add(1, std::memory_order_release);
 }
 
 // ===== Tick Actions (merge publish) =====
@@ -223,10 +191,12 @@ SharedState::ConsumeTickBoundaryActions()
 
     while (cur && !cur->empty())
     {
+        // Take first element
         auto consumed = std::make_shared<TickBoundaryActions>(
             std::move(cur->front())
         );
 
+        // Create next state
         auto next = std::make_shared<TickBoundaryActionData>(*cur);
         next->pop_front();
 
@@ -242,6 +212,8 @@ SharedState::ConsumeTickBoundaryActions()
         {
             return consumed;
         }
+
+        // cur is updated automatically on CAS failure
     }
 
     return nullptr;
@@ -283,7 +255,7 @@ void SharedState::PublishBoundaryActions(std::vector<PlayerAction> actions)
     }
 }
 
-std::shared_ptr<const TickBoundaryActions>
+std::shared_ptr<const TickBoundaryActions> 
 SharedState::ConsumeTickBoundaryActions(AllowInTickThread)
 {
     auto cur = std::atomic_load_explicit(
@@ -293,10 +265,12 @@ SharedState::ConsumeTickBoundaryActions(AllowInTickThread)
 
     while (cur && !cur->empty())
     {
+        // Take first element
         auto consumed = std::make_shared<TickBoundaryActions>(
             std::move(cur->front())
         );
 
+        // Create next state
         auto next = std::make_shared<TickBoundaryActionData>(*cur);
         next->pop_front();
 
@@ -312,35 +286,10 @@ SharedState::ConsumeTickBoundaryActions(AllowInTickThread)
         {
             return consumed;
         }
+
+        // cur is updated automatically on CAS failure
     }
 
     return nullptr;
 }
-
-
-void SharedState::_publishBoundaries(
-    const BoundaryData& boundaries,
-    AllowInTickThread
-)
-{
-    auto next = std::make_shared<const BoundaryData>(boundaries);
-    std::atomic_store_explicit(
-        &_boundaries_ptr,
-        next,
-        std::memory_order_release
-    );
-}
-
-
-ThreadReadOnly<BoundaryData>
-SharedState::ReadBoundaries() const
-{
-    auto p = std::atomic_load_explicit(
-        &_boundaries_ptr,
-        std::memory_order_acquire
-    );
-
-    return ThreadReadOnly<BoundaryData>(std::move(p));
-}
-
 #endif // !SERVER_PACKAGE

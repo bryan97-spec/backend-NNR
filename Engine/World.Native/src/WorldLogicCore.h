@@ -24,6 +24,7 @@
 #include "ArmyManager.h"
 #include "BoundaryManager.h"
 #include "HashThread.h"
+#include "Player.h"
 #include "PlayerNameRebuilder.h"
 #include "SharedState.h"
 #include "TerritoryManager.h"
@@ -36,7 +37,6 @@
 #define BACKGROUND_PLAYER      0
 #define LABEL_THREAD_HOP_COUNT 10
 
-using namespace datatypes;
 
 // ============================================================================
 // WorldLogicCore
@@ -98,7 +98,7 @@ public:
     // =======================
     // World Data
     // =======================
-    WorldData world_data_vector;  // owner per cell
+    std::vector<uint8_t> world_data_vector;  // owner per cell
 
     /*
      * Public Interface
@@ -110,41 +110,35 @@ public:
     GameState GetGameState();
 
 #ifndef SERVER_PACKAGE
-    void AddBoundaryActions(ActionData actions);
-#endif // !SERVER_PACKAGE
-
-#ifndef SERVER_PACKAGE
-    PlayerBoundaryMap GetAllBoundaries();
+    void AddBoundaryActions(std::vector<PlayerAction> actions);
 #endif // !SERVER_PACKAGE
 
 
     std::vector<uint8_t> GetNeighbours(uint8_t playerNo) const;
-    PlayerId GetOwner(AxisPos x, AxisPos y) const;
+    int GetOwner(int x, int y) const;
 
 #ifdef SERVER_PACKAGE
-    ActionData ConsumeBoundaryPlayerActions();
+    std::vector<PlayerAction> ConsumeBoundaryPlayerActions();
 #else
-    ActionData ConsumeBoundaryPlayerActions(AllowInTickThread allowInTickThread);
+    std::vector<PlayerAction> ConsumeBoundaryPlayerActions(AllowInTickThread allowInTickThread);
 #endif // SERVER_PACKAGE
 
 
 #ifdef SERVER_PACKAGE
     
 
-    void AddActions(ActionData actions);
+    void AddActions(std::vector<PlayerAction> actions);
 
-    LabelPosData GetLabelPosSnapshotCopy();
+    std::vector<LabelPos> GetLabelPosSnapshotCopy();
     std::vector<int> GetTerritoriesSnapshotCopy();
     std::vector<int> GetArmiesAvailableSnapshotCopy();
     std::vector<uint8_t> GetDefeated();
-    WorldData GetWorldSnapshotCopy();
-    PlayersData GetPlayersCopy();
-
+    std::vector<uint8_t> GetWorldSnapshotCopy();
 
     void AddArmiesPerTick(AllowInTickThread allowInTickThread);
     
     // process attack/send action
-    ActionData SimulateAction(
+    std::vector<PlayerAction> SimulateAction(
         AllowInTickThread allowInTickThread,
         PlayerAction& act
     );
@@ -162,7 +156,7 @@ public:
         int to
     );
 
-    LabelPosData CalculateLabelPos(AllowInLabelThread allowInLabelThread)
+    std::vector<LabelPos> CalculateLabelPos(AllowInLabelThread allowInLabelThread)
     {
         return _calculate_label_pos();
     }
@@ -183,7 +177,7 @@ public:
     // process attack/send action
     void SimulateBoundary(
         AllowInTickThread allowInTickThread,
-        const ActionData& action_queue
+        const std::vector<PlayerAction>& action_queue
     );
 
     void CaptureBoundary(
@@ -193,10 +187,7 @@ public:
         const std::vector<int>& capturedCells
     );
 
-    int GetTickId(AllowInTickThread allowInTickThread);
-    int SetTickId(AllowInTickThread allowInTickThread, int tick_id);
-    const PlayersData& GetPlayers(AllowInTickThread allowInTickThread);
-    ActionData TakeBoundaryActionQueue(AllowInTickThread allowInTickThread);
+    std::vector<PlayerAction> GetBoundaryActionQueue(AllowInTickThread allowInTickThread);
 
 private:
     // =======================
@@ -209,7 +200,7 @@ private:
     // Writing thread for sharedState
     // =======================
     std::unique_ptr<TickThread> _tick_thread;
-    int _tick_id;
+
     // =======================
     // Reading threads for sharedState
     // =======================
@@ -225,7 +216,7 @@ private:
     // Internal data
     // =======================
     std::vector<Player>                  _players;
-    ActionData            _boundary_action_queue;  // queued actions
+    std::vector<PlayerAction>            _boundary_action_queue;  // queued actions
     std::unordered_map<int, std::string> _tick_hash_map;
     std::queue<uint8_t>                  _defeated_players;
     int                                  _max_player_count;
@@ -243,7 +234,7 @@ private:
     void _set_owner(int x, int y, int player);
     int _get_owner(int x, int y) const;
 
-    ActionData _get_tick_attacks()
+    std::vector<PlayerAction> _get_tick_attacks()
     {
         return _boundary_action_queue;
     }
@@ -262,7 +253,7 @@ private:
     void _stop_label_thread();
     int _get_armie_delta_per_tick(int landSize);
     void _defeat_player(int player);
-    LabelPosData _calculate_label_pos();
+    std::vector<LabelPos> _calculate_label_pos();
 
 #endif // SERVER_PACKAGE
 

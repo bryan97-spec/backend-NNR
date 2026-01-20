@@ -5,13 +5,11 @@
 // =======================
 #include <vector>
 #include <limits>
-#include <Datatypes/ReadOnlyWrapper.h>
-#include <Datatypes/type.h>
 
-using namespace datatypes;
 // =======================
 // Project Headers
 // =======================
+#include "ReadOnlyWrapper.h"
 
 
 // ============================================================================

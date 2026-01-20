@@ -16,14 +16,6 @@ void LabelThread::run()
     auto next_tick = clock::now();
 
     while (_running.load(std::memory_order_acquire)) {
-        const GameState state = _core.shared_state.ReadGameState();
-        if (state == GameState::Running) {
-            
-        }
-        else {
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));
-            continue;
-        }
 
         _core.shared_state._publishLabelPos(_core.CalculateLabelPos(token), token);
 

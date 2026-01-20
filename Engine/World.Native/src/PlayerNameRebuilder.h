@@ -4,9 +4,13 @@
 #include <cstdint>
 #include <algorithm>
 
-#include <Datatypes/type.h>
-
-using namespace datatypes;
+struct NamePlacement
+{
+    int tileIndex = -1;   // bottom-right corner
+    int size = 0;         // square size
+    int nameX = 0;        // top-left x
+    int nameY = 0;        // top-left y
+};
 
 class PlayerNameRebuilder
 {
@@ -24,7 +28,7 @@ public:
      * Rebuild name placement for all players
      * tileOwners: size = width * height
      */
-    void rebuild(const WorldData& world_vector)
+    void rebuild(const std::vector<uint8_t>& world_vector)
     {
         std::fill(_nameDepth.begin(), _nameDepth.end(), 0);
         for (auto& b : _best)
@@ -35,7 +39,7 @@ public:
             for (int x = 0; x < _width; ++x)
             {
                 int idx = y * _width + x;
-                PlayerId owner = world_vector[idx];
+                uint8_t owner = world_vector[idx];
 
                 // Treat 0 as "no owner" (your '.' cells)
                 if (owner == 0 || owner >= _playerCount)

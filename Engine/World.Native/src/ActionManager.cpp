@@ -1,5 +1,6 @@
 #include "ActionManager.h"
 #include <algorithm>
+#include "ReadOnlyWrapper.h"
 
 void ActionManager::Clear() {
     _actions.clear();

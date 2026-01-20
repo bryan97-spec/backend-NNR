@@ -1,4 +1,5 @@
 #include "TerritoryManager.h"
+#include "ReadOnlyWrapper.h"
 
 
 
@@ -32,7 +33,7 @@ std::vector<int> TerritoryManager::GetTerritories(AllowInTickThread allowInTickT
     return _player_territories;
 }
 
-int TerritoryManager::GetPlayerTerritory(AllowInTickThread allowInTickThread, PlayerId player_id) {
+int TerritoryManager::GetPlayerTerritory(AllowInTickThread allowInTickThread, int player_id) {
     return _player_territories[player_id];
 }
 
