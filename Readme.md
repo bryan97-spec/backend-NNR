@@ -1,3 +1,27 @@
+# Prerequisites
+
+sudo apt update
+sudo apt install -y \
+  git build-essential cmake python3 python3-pip wget ca-certificates \
+  && sudo rm -rf /var/lib/apt/lists/*
+
+sudo mkdir -p /opt
+sudo chown -R "$USER:$USER" /opt
+
+cd /opt
+git clone https://github.com/emscripten-core/emsdk.git
+cd /opt/emsdk
+
+./emsdk install latest
+./emsdk activate latest
+
+sudo apt install scons
+
+##### need to run this before build
+source /opt/emsdk/emsdk_env.sh   
+
+
+
 # Gateway
 
 ## Requirements
@@ -53,12 +77,12 @@ make install
 
 ## Run (deploy)
 ```sh
-./build/asio_websocket_server [port] [tick_hz] [threads]
+./build/asio_engine_server [port] [tick_hz] [threads]
 ```
 
 Example:
 ```sh
-./build/asio_websocket_server 4000 60 4
+./build/asio_engine_server 4000 60 4
 ```
 
 

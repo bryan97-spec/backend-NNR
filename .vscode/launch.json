@@ -5,7 +5,7 @@
       "name": "Debug Asio Engine Server",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/Engine/build/asio_websocket_server",
+      "program": "${workspaceFolder}/Engine/build/asio_engine_server",
       "args": ["4000", "60", "4"],
       "cwd": "${workspaceFolder}",
       "stopAtEntry": false,

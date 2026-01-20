@@ -50,4 +50,4 @@ scons platform=windows target=template_debug debug_symbols=yes
 
 use_static_cpp=no
 
-scons platform=web target=template_debug use_static_cpp=no
+scons platform=web target=template_debug use_static_cpp=no threads_enabled=yes

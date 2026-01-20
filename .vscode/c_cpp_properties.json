@@ -12,7 +12,7 @@
             "intelliSenseMode": "linux-gcc-x64",
             "configurationProvider": "ms-vscode.cmake-tools",
             "compileCommands": [
-                "home/abc/Documents/Backend.NNR/Engine/build/compile_commands.json"
+                "/home/abc/Documents/Backend.NNR/Engine/build/compile_commands.json"
             ]
         }
     ],
