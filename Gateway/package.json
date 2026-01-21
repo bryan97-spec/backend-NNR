@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node dist/server.js",
     "build": "tsc",
-    "dev": "ts-node src/server.ts"
+    "dev": "ts-node src/server.ts",
+    "sync-db": "ts-node src/scripts/syncModels.ts"
   },
   "dependencies": {
     "express": "4.17.1",
