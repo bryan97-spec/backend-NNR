@@ -6,16 +6,20 @@ import { blacklistToken } from '../utils/tokenBlacklist';
 
 const register = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { user_id, password, display_name } = req.body as {
+    const { user_id, password, display_name, role } = req.body as {
       user_id: string;
       password: string;
       display_name?: string;
+      role?: 'admin' | 'player';
     };
+    if (role && role !== 'admin' && role !== 'player') {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
     const existingUser = await UserModel.findByUserId(user_id);
     if (existingUser) {
       return res.status(400).json({ message: 'User already exists' });
     }
-    const user = await UserModel.createUser(user_id, password, display_name);
+    const user = await UserModel.createUser(user_id, password, display_name, role);
     return res.status(201).json({ message: 'User created', userId: user.user_id });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });

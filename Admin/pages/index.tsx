@@ -82,7 +82,7 @@ export default function Home() {
   };
 
   const handleLogout = async () => {
-    const result = await postGateway<{ message: string }>(baseUrl, '/auth/logout', {});
+    const result = await postGateway<{ message: string }>(baseUrl, '/auth/logout', {}, token);
     updateResponse('Logout', result);
   };
 
