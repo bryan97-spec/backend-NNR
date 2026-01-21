@@ -314,65 +314,6 @@ export default function Home() {
             Create user
           </button>
         </article>
-        <article>
-          <h3>WebSocket tester</h3>
-          <label className="field">
-            <span>WebSocket URL (optional override)</span>
-            <input
-              type="text"
-              value={wsUrlOverride}
-              onChange={(event) => setWsUrlOverride(event.target.value)}
-              placeholder="ws://localhost:3001/ws?token=..."
-            />
-          </label>
-          <div className="actions">
-            <button type="button" className="primary" onClick={handleWsConnect}>
-              Connect
-            </button>
-            <button type="button" className="ghost" onClick={handleWsDisconnect}>
-              Disconnect
-            </button>
-          </div>
-          <p className="hint">Status: {wsStatus}</p>
-          <label className="field">
-            <span>Room ID</span>
-            <input
-              type="text"
-              value={wsRoomId}
-              onChange={(event) => setWsRoomId(event.target.value)}
-              placeholder="Room id for join/leave"
-            />
-          </label>
-          <label className="field">
-            <span>Room IDs (comma separated)</span>
-            <input
-              type="text"
-              value={wsRoomIds}
-              onChange={(event) => setWsRoomIds(event.target.value)}
-              placeholder="1, 2, 3"
-            />
-          </label>
-          <div className="actions">
-            <button type="button" className="primary" onClick={handleWsJoinRoom}>
-              Join room
-            </button>
-            <button type="button" className="ghost" onClick={handleWsLeaveRoom}>
-              Leave room
-            </button>
-            <button type="button" className="ghost" onClick={handleWsJoinRooms}>
-              Join rooms
-            </button>
-          </div>
-          <div className="card">
-            <h4>WebSocket log</h4>
-            <div className="code-block">
-              <pre>{wsMessages.length ? wsMessages.join('\n\n') : 'No messages yet.'}</pre>
-            </div>
-            <button type="button" className="ghost" onClick={() => setWsMessages([])}>
-              Clear log
-            </button>
-          </div>
-        </article>
 
         <article>
           <h3>Login / Logout</h3>
@@ -473,6 +414,69 @@ export default function Home() {
           </button>
         </article>
       </section>
+      <section className="grid">
+        <article>
+          <h3>WebSocket tester</h3>
+          <label className="field">
+            <span>WebSocket URL (optional override)</span>
+            <input
+              type="text"
+              value={wsUrlOverride}
+              onChange={(event) => setWsUrlOverride(event.target.value)}
+              placeholder="ws://localhost:3001/ws?token=..."
+            />
+          </label>
+          <div className="actions">
+            <button type="button" className="primary" onClick={handleWsConnect}>
+              Connect
+            </button>
+            <button type="button" className="ghost" onClick={handleWsDisconnect}>
+              Disconnect
+            </button>
+          </div>
+          <p className="hint">Status: {wsStatus}</p>
+          <label className="field">
+            <span>Room ID</span>
+            <input
+              type="text"
+              value={wsRoomId}
+              onChange={(event) => setWsRoomId(event.target.value)}
+              placeholder="Room id for join/leave"
+            />
+          </label>
+          <label className="field">
+            <span>Room IDs (comma separated)</span>
+            <input
+              type="text"
+              value={wsRoomIds}
+              onChange={(event) => setWsRoomIds(event.target.value)}
+              placeholder="1, 2, 3"
+            />
+          </label>
+          <div className="actions">
+            <button type="button" className="primary" onClick={handleWsJoinRoom}>
+              Join room
+            </button>
+            <button type="button" className="ghost" onClick={handleWsLeaveRoom}>
+              Leave room
+            </button>
+            <button type="button" className="ghost" onClick={handleWsJoinRooms}>
+              Join rooms
+            </button>
+          </div>
+          <div className="card">
+            <h4>WebSocket log</h4>
+            <div className="code-block">
+              <pre>{wsMessages.length ? wsMessages.join('\n\n') : 'No messages yet.'}</pre>
+            </div>
+            <button type="button" className="ghost" onClick={() => setWsMessages([])}>
+              Clear log
+            </button>
+          </div>
+        </article>
+
+      </section>
+
 
       <section className="panel">
         <div className="panel-header">
