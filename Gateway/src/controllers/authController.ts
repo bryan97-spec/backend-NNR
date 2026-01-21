@@ -5,12 +5,16 @@ import UserModel from '../models/userModel';
 
 const register = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { user_id, password } = req.body as { user_id: string; password: string };
+    const { user_id, password, display_name } = req.body as {
+      user_id: string;
+      password: string;
+      display_name?: string;
+    };
     const existingUser = await UserModel.findByUserId(user_id);
     if (existingUser) {
       return res.status(400).json({ message: 'User already exists' });
     }
-    const user = await UserModel.createUser(user_id, password);
+    const user = await UserModel.createUser(user_id, password, display_name);
     return res.status(201).json({ message: 'User created', userId: user.id });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });
@@ -42,4 +46,22 @@ const logout = (_req: Request, res: Response): Response => {
   return res.json({ message: 'Logged out successfully' });
 };
 
-export { register, login, logout };
+const updateDisplayName = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    const { user_id, display_name } = req.body as { user_id: string; display_name: string };
+    if (!user_id || !display_name) {
+      return res.status(400).json({ message: 'User id and display name are required' });
+    }
+    const user = await UserModel.findByUserId(user_id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    user.display_name = display_name;
+    await user.save();
+    return res.json({ message: 'Display name updated' });
+  } catch (error) {
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+export { register, login, logout, updateDisplayName };

@@ -5,23 +5,29 @@ import sequelize from '../config/sequelize';
 interface UserAttributes {
   id: number;
   user_id: string;
+  display_name?: string;
   password: string;
   created_at?: Date;
   updated_at?: Date;
 }
 
-type UserCreationAttributes = Optional<UserAttributes, 'id' | 'created_at' | 'updated_at'>;
+type UserCreationAttributes = Optional<UserAttributes, 'id' | 'created_at' | 'updated_at' | 'display_name'>;
 
 class UserModel extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
   public id!: number;
   public user_id!: string;
+  public display_name?: string;
   public password!: string;
   public created_at?: Date;
   public updated_at?: Date;
 
-  static async createUser(user_id: string, password: string): Promise<UserModel> {
+  static async createUser(
+    user_id: string,
+    password: string,
+    display_name?: string
+  ): Promise<UserModel> {
     const hashedPassword = await bcrypt.hash(password, 10);
-    return UserModel.create({ user_id, password: hashedPassword });
+    return UserModel.create({ user_id, password: hashedPassword, display_name });
   }
 
   static async findByUserId(user_id: string): Promise<UserModel | null> {
@@ -40,6 +46,10 @@ UserModel.init(
       type: DataTypes.STRING,
       allowNull: false,
       unique: true
+    },
+    display_name: {
+      type: DataTypes.STRING,
+      allowNull: true
     },
     password: {
       type: DataTypes.STRING,
