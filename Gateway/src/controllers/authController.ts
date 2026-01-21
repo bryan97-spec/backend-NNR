@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import UserModel from '../models/userModel';
+import { blacklistToken } from '../utils/tokenBlacklist';
 
 const register = async (req: Request, res: Response): Promise<Response> => {
   try {
@@ -15,7 +16,7 @@ const register = async (req: Request, res: Response): Promise<Response> => {
       return res.status(400).json({ message: 'User already exists' });
     }
     const user = await UserModel.createUser(user_id, password, display_name);
-    return res.status(201).json({ message: 'User created', userId: user.id });
+    return res.status(201).json({ message: 'User created', userId: user.user_id });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });
   }
@@ -32,7 +33,7 @@ const login = async (req: Request, res: Response): Promise<Response> => {
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET as string, {
+    const token = jwt.sign({ userId: user.user_id }, process.env.JWT_SECRET as string, {
       expiresIn: '24h'
     });
     return res.json({ token });
@@ -41,8 +42,24 @@ const login = async (req: Request, res: Response): Promise<Response> => {
   }
 };
 
-const logout = (_req: Request, res: Response): Response => {
-  // For JWT, logout is handled client-side by discarding the token
+const logout = (req: Request, res: Response): Response => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(400).json({ message: 'Token required' });
+  }
+
+  const token = authHeader.split(' ')[1];
+
+  // Optional: verify token before blacklisting
+  try {
+    jwt.verify(token, process.env.JWT_SECRET as string);
+  } catch {
+    return res.status(400).json({ message: 'Invalid token' });
+  }
+
+  blacklistToken(token);
+
   return res.json({ message: 'Logged out successfully' });
 };
 
