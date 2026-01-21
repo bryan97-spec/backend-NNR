@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GatewayRoom } from '../lib/gatewayClient';
 import { getGateway, postGateway, putGateway, requestGateway } from '../lib/gatewayClient';
 
-const DEFAULT_BASE_URL = 'http://localhost:3001';
+const DEFAULT_BASE_URL = 'http://localhost:3000';
 
 type ResponseState = {
   title: string;
@@ -81,21 +81,30 @@ export default function Home() {
     setWsMessages((prev) => [`[${timestamp}] ${label}: ${message}`, ...prev]);
   };
 
-  const buildWsUrl = () => {
-    if (wsUrlOverride.trim()) {
-      return wsUrlOverride.trim();
+  const buildWsUrl = (override?: string) => {
+    const trimmedOverride = override?.trim() ?? '';
+    if (trimmedOverride) {
+      return trimmedOverride;
     }
-    const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
-    const wsBaseUrl = normalizedBaseUrl.replace(/^http/, 'ws');
     const encodedToken = encodeURIComponent(token);
-    return `${wsBaseUrl}/ws?token=${encodedToken}`;
+    try {
+      const url = new URL(baseUrl);
+      url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+      url.pathname = `${url.pathname.replace(/\/$/, '')}/ws`;
+      url.search = `?token=${encodedToken}`;
+      return url.toString();
+    } catch {
+      const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+      const wsBaseUrl = normalizedBaseUrl.replace(/^http/, 'ws');
+      return `${wsBaseUrl}/ws?token=${encodedToken}`;
+    }
   };
 
   const handleWsConnect = () => {
     if (wsRef.current) {
       wsRef.current.close();
     }
-    const wsUrl = buildWsUrl();
+    const wsUrl = buildWsUrl(wsUrlOverride);
     const socket = new WebSocket(wsUrl);
     wsRef.current = socket;
     setWsStatus('connecting');
@@ -186,9 +195,7 @@ export default function Home() {
     updateResponse('Login', result);
     if (result.ok && result.data?.token) {
       setToken(result.data.token);
-      const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-      const wsUrl = `${wsProtocol}://${window.location.host}/ws?token=${encodeURIComponent(result.data.token)}`;
-      setWsUrlOverride(wsUrl);
+      setWsUrlOverride(buildWsUrl());
     }
   };
 
