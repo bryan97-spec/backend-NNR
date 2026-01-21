@@ -50,6 +50,10 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    setWsUrlOverride(buildWsUrl());
+  }, [token]);
+
   const formattedResponse = useMemo(() => {
     if (!response) return '';
     return JSON.stringify(
@@ -195,7 +199,7 @@ export default function Home() {
     updateResponse('Login', result);
     if (result.ok && result.data?.token) {
       setToken(result.data.token);
-      setWsUrlOverride(buildWsUrl());
+      
     }
   };
 
