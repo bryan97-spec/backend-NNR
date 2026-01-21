@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { isTokenBlacklisted } from '../utils/tokenBlacklist';
-import { NextFunction } from 'express';
+import { NextFunction, Request, Response } from 'express';
 
 export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
