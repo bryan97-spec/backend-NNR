@@ -66,6 +66,7 @@ export default function Home() {
       password: registerPassword,
       display_name: registerDisplayName || undefined
     });
+    console.log(baseUrl)
     updateResponse('Register user', result);
   };
 
@@ -158,7 +159,7 @@ export default function Home() {
               type="text"
               value={baseUrl}
               onChange={(event) => setBaseUrl(event.target.value)}
-              placeholder="http://localhost:3001"
+              placeholder="http://localhost:3000"
             />
           </label>
           <label className="field">

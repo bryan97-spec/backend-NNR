@@ -3,15 +3,16 @@
   "version": "1.0.0",
   "main": "dist/server.js",
   "scripts": {
-    "start": "node dist/server.js",
+    "start": "node dist/server.js -p 4000",
     "build": "tsc",
     "dev": "ts-node src/server.ts",
     "sync-db": "ts-node src/scripts/syncModels.ts"
   },
   "dependencies": {
-    "express": "4.17.1",
     "bcrypt": "5.1.1",
+    "cors": "^2.8.5",
     "dotenv": "10.0.0",
+    "express": "4.17.1",
     "jsonwebtoken": "8.5.1",
     "mysql2": "2.3.3",
     "sequelize": "6.21.6",
