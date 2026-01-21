@@ -186,6 +186,9 @@ export default function Home() {
     updateResponse('Login', result);
     if (result.ok && result.data?.token) {
       setToken(result.data.token);
+      const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      const wsUrl = `${wsProtocol}://${window.location.host}/ws?token=${encodeURIComponent(result.data.token)}`;
+      setWsUrlOverride(wsUrl);
     }
   };
 
