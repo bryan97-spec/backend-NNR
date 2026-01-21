@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GatewayRoom } from '../lib/gatewayClient';
 import { getGateway, postGateway, putGateway, requestGateway } from '../lib/gatewayClient';
 
@@ -35,6 +35,20 @@ export default function Home() {
 
   const [roomIdToAdd, setRoomIdToAdd] = useState('');
   const [roomAddUserIds, setRoomAddUserIds] = useState('');
+  const [wsUrlOverride, setWsUrlOverride] = useState('');
+  const [wsRoomId, setWsRoomId] = useState('');
+  const [wsRoomIds, setWsRoomIds] = useState('');
+  const [wsStatus, setWsStatus] = useState<'disconnected' | 'connecting' | 'connected' | 'error'>(
+    'disconnected'
+  );
+  const [wsMessages, setWsMessages] = useState<string[]>([]);
+  const wsRef = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    return () => {
+      wsRef.current?.close(1000, 'Component unmounted');
+    };
+  }, []);
 
   const formattedResponse = useMemo(() => {
     if (!response) return '';
@@ -58,6 +72,100 @@ export default function Home() {
       error: result.error,
       payload: result.data
     });
+  };
+
+  const appendWsMessage = (label: string, payload: unknown) => {
+    const timestamp = new Date().toLocaleTimeString();
+    const message =
+      typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+    setWsMessages((prev) => [`[${timestamp}] ${label}: ${message}`, ...prev]);
+  };
+
+  const buildWsUrl = () => {
+    if (wsUrlOverride.trim()) {
+      return wsUrlOverride.trim();
+    }
+    const normalizedBaseUrl = baseUrl.replace(/\/$/, '');
+    const wsBaseUrl = normalizedBaseUrl.replace(/^http/, 'ws');
+    const encodedToken = encodeURIComponent(token);
+    return `${wsBaseUrl}/ws?token=${encodedToken}`;
+  };
+
+  const handleWsConnect = () => {
+    if (wsRef.current) {
+      wsRef.current.close();
+    }
+    const wsUrl = buildWsUrl();
+    const socket = new WebSocket(wsUrl);
+    wsRef.current = socket;
+    setWsStatus('connecting');
+    appendWsMessage('connect', `Connecting to ${wsUrl}`);
+
+    socket.addEventListener('open', () => {
+      setWsStatus('connected');
+      appendWsMessage('open', 'WebSocket connected');
+    });
+
+    socket.addEventListener('message', (event) => {
+      appendWsMessage('message', event.data);
+    });
+
+    socket.addEventListener('close', (event) => {
+      setWsStatus('disconnected');
+      appendWsMessage('close', `Connection closed (${event.code}: ${event.reason})`);
+    });
+
+    socket.addEventListener('error', () => {
+      setWsStatus('error');
+      appendWsMessage('error', 'WebSocket error');
+    });
+  };
+
+  const handleWsDisconnect = () => {
+    if (wsRef.current) {
+      wsRef.current.close(1000, 'Disconnected by client');
+      wsRef.current = null;
+      setWsStatus('disconnected');
+    }
+  };
+
+  const handleWsSend = (payload: Record<string, unknown>) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      appendWsMessage('send', 'WebSocket is not connected');
+      return;
+    }
+    wsRef.current.send(JSON.stringify(payload));
+    appendWsMessage('send', payload);
+  };
+
+  const handleWsJoinRoom = () => {
+    const roomId = Number(wsRoomId);
+    if (!roomId) {
+      appendWsMessage('send', 'Provide a valid room ID');
+      return;
+    }
+    handleWsSend({ type: 'join_room', roomId });
+  };
+
+  const handleWsJoinRooms = () => {
+    const roomIds = wsRoomIds
+      .split(',')
+      .map((id) => Number(id.trim()))
+      .filter((id) => !Number.isNaN(id));
+    if (roomIds.length === 0) {
+      appendWsMessage('send', 'Provide at least one room ID');
+      return;
+    }
+    handleWsSend({ type: 'join_rooms', roomIds });
+  };
+
+  const handleWsLeaveRoom = () => {
+    const roomId = Number(wsRoomId);
+    if (!roomId) {
+      appendWsMessage('send', 'Provide a valid room ID');
+      return;
+    }
+    handleWsSend({ type: 'leave_room', roomId });
   };
 
   const handleRegister = async () => {
@@ -102,7 +210,7 @@ export default function Home() {
     const result = await postGateway<{ message: string; roomId: number }>(baseUrl, '/rooms', {
       name: roomName,
       userIds: userIds.length > 0 ? userIds : undefined
-    });
+    }, token);
     updateResponse('Create room', result);
   };
 
@@ -121,7 +229,7 @@ export default function Home() {
       .filter((id) => !Number.isNaN(id));
     const result = await postGateway<{ message: string }>(baseUrl, `/rooms/${roomIdToAdd}/users`, {
       userIds
-    });
+    }, token);
     updateResponse('Add users to room', result);
   };
 
@@ -205,6 +313,65 @@ export default function Home() {
           <button type="button" className="primary" onClick={handleRegister}>
             Create user
           </button>
+        </article>
+        <article>
+          <h3>WebSocket tester</h3>
+          <label className="field">
+            <span>WebSocket URL (optional override)</span>
+            <input
+              type="text"
+              value={wsUrlOverride}
+              onChange={(event) => setWsUrlOverride(event.target.value)}
+              placeholder="ws://localhost:3001/ws?token=..."
+            />
+          </label>
+          <div className="actions">
+            <button type="button" className="primary" onClick={handleWsConnect}>
+              Connect
+            </button>
+            <button type="button" className="ghost" onClick={handleWsDisconnect}>
+              Disconnect
+            </button>
+          </div>
+          <p className="hint">Status: {wsStatus}</p>
+          <label className="field">
+            <span>Room ID</span>
+            <input
+              type="text"
+              value={wsRoomId}
+              onChange={(event) => setWsRoomId(event.target.value)}
+              placeholder="Room id for join/leave"
+            />
+          </label>
+          <label className="field">
+            <span>Room IDs (comma separated)</span>
+            <input
+              type="text"
+              value={wsRoomIds}
+              onChange={(event) => setWsRoomIds(event.target.value)}
+              placeholder="1, 2, 3"
+            />
+          </label>
+          <div className="actions">
+            <button type="button" className="primary" onClick={handleWsJoinRoom}>
+              Join room
+            </button>
+            <button type="button" className="ghost" onClick={handleWsLeaveRoom}>
+              Leave room
+            </button>
+            <button type="button" className="ghost" onClick={handleWsJoinRooms}>
+              Join rooms
+            </button>
+          </div>
+          <div className="card">
+            <h4>WebSocket log</h4>
+            <div className="code-block">
+              <pre>{wsMessages.length ? wsMessages.join('\n\n') : 'No messages yet.'}</pre>
+            </div>
+            <button type="button" className="ghost" onClick={() => setWsMessages([])}>
+              Clear log
+            </button>
+          </div>
         </article>
 
         <article>
