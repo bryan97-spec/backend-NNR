@@ -57,7 +57,7 @@ export function useAuth({ baseUrl, onResponse }: UseAuthOptions) {
     const result = await putGateway<{ message: string }>(baseUrl, '/auth/display-name', {
       user_name: displayNameForm.userName,
       display_name: displayNameForm.displayName
-    });
+    }, token);
     onResponse('Update display name', result);
   };
 
