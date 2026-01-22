@@ -1,15 +1,15 @@
 export type RegisterFormState = {
-  userId: string;
+  userName: string;
   password: string;
   displayName: string;
 };
 
 export type LoginFormState = {
-  userId: string;
+  userName: string;
   password: string;
 };
 
 export type DisplayNameFormState = {
-  userId: string;
+  userName: string;
   displayName: string;
 };
