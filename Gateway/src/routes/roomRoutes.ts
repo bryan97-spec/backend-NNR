@@ -7,7 +7,7 @@ const router = Router();
 
 router.post('/', authMiddleware, adminMiddleware, createRoom);
 router.post('/:roomId/users', authMiddleware, adminMiddleware, addUsersToRoom);
-router.post('/:roomId/enter', enterRoom);
+router.post('/:roomId/enter', authMiddleware, enterRoom);
 router.get('/', listRooms);
 
 export default router;

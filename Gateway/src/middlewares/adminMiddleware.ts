@@ -13,7 +13,7 @@ export const adminMiddleware = async (
     return res.status(401).json({ message: 'Unauthorized' });
   }
 
-  const user = await UserModel.findByUserId(userId);
+  const user = await UserModel.findByUserName(userId);
   if (!user || user.role !== 'admin') {
     return res.status(403).json({ message: 'Admin access required' });
   }
