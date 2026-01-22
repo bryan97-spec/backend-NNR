@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
 import { Op } from 'sequelize';
 import { RoomModel, RoomUserModel, UserModel, RoomState } from '../models';
+import { AppContext } from '../appContext';
 import { parseOptionalNumber } from '../utils/parseOptionalNumber';
-import { ensureWorldForRoom } from '../services/worldIpcManager';
 
 
 const createRoom = async (req: Request, res: Response): Promise<Response> => {
@@ -66,7 +66,7 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
         { ignoreDuplicates: true }
       );
     }
-    await ensureWorldForRoom(room.id);
+    AppContext.roomManager.getOrCreate(room.id);
     return res.status(201).json({ message: 'Room created', roomId: room.id });
   } catch (error) {
     return res.status(500).json({ message: 'createRoom error' });
@@ -102,19 +102,24 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       }
     });
 
-    if (existing) {
-      return res.status(200).json({ message: 'User already in room' });
+    if (!existing) {
+      await RoomUserModel.create({
+        room_id: roomId,
+        user_name: userName
+      });
     }
 
-    await RoomUserModel.create({
-      room_id: roomId,
-      user_name: userName
+    const wsToken = AppContext.sessionManager.issueWsToken({
+      userId: userName,
+      roomId
     });
+    AppContext.roomManager.getOrCreate(roomId).addPlayer(userName);
 
     return res.status(200).json({
-      message: 'Entered room successfully',
+      message: existing ? 'User already in room' : 'Entered room successfully',
       roomId,
-      userName: userName
+      userName: userName,
+      wsToken
     });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });
@@ -141,6 +146,7 @@ const leaveRoom = async (req: Request, res: Response): Promise<Response> => {
     if (deletedCount === 0) {
       return res.status(404).json({ message: 'User not in room' });
     }
+    AppContext.roomManager.get(roomId)?.removePlayer(userName);
 
     return res.status(200).json({
       message: 'Left room successfully',
@@ -217,7 +223,7 @@ const startRoom = async (req: Request, res: Response): Promise<Response> => {
     room.start_time = new Date();
     await room.save();
 
-    await ensureWorldForRoom(room.id);
+    AppContext.roomManager.getOrCreate(room.id);
     return res.status(200).json({ message: 'Room started', roomId: room.id });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });
