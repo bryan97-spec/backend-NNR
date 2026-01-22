@@ -1,5 +1,6 @@
 import type WebSocket from 'ws';
 import { WorldBridge } from '../world/WorldBridge';
+import { WorldState } from '../world/WorldState';
 
 export class Room {
   private readonly players = new Set<string>();
@@ -39,6 +40,10 @@ export class Room {
 
   restartWorld(): void {
     this.world.restart();
+  }
+
+  getWorldState(): WorldState {
+    return this.world.getWorldState();
   }
 
   private onClientMessage(userId: string, raw: WebSocket.RawData): void {

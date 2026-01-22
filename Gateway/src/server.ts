@@ -25,8 +25,12 @@ const startServer = async (): Promise<void> => {
       attributes: ['id'],
       where: { state: { [Op.ne]: RoomState.ended } }
     });
-    AppContext.roomManager.ensureRooms(rooms.map((room) => room.id));
-    startRoomStateWorker();
+
+
+    // AppContext.roomManager.ensureRooms(rooms.map((room) => room.id));
+
+    // startRoomStateWorker();
+
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });

@@ -1,5 +1,6 @@
 import { AppContext } from '../appContext';
 import { IpcClient } from '../ipc/IpcClient';
+import { WorldState } from './WorldState';
 
 export class WorldBridge {
   private readonly ipc: IpcClient;
@@ -18,6 +19,11 @@ export class WorldBridge {
 
   handlePlayerInput(userId: string, input: unknown): void {
     this.ipc.send({ type: 'input', userId, input });
+  }
+
+  getWorldState(): WorldState {
+
+    return WorldState.Lobby;
   }
 
   restart(): void {

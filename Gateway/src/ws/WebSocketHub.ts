@@ -1,12 +1,13 @@
 import type { IncomingMessage } from 'http';
 import type WebSocket from 'ws';
 import { AppContext } from '../appContext';
+import { WsCloseCode } from './WsCloseCodes';
 
 export class WebSocketHub {
   handleConnection(ws: WebSocket, request: IncomingMessage): void {
     const token = this.getToken(request);
     if (!token) {
-      ws.close(1008, 'Missing token');
+      ws.close(WsCloseCode.POLICY_VIOLATION, 'Missing token');
       return;
     }
 
@@ -14,12 +15,12 @@ export class WebSocketHub {
       const session = AppContext.sessionManager.verifyWsToken(token);
       const room = AppContext.roomManager.get(session.roomId);
       if (!room) {
-        ws.close(1008, 'Room not found');
+        ws.close(WsCloseCode.POLICY_VIOLATION, 'Room not found');
         return;
       }
       room.attachSocket(session.userId, ws);
     } catch (error) {
-      ws.close(1008, 'Invalid token');
+      ws.close(WsCloseCode.POLICY_VIOLATION, 'Invalid token');
     }
   }
 

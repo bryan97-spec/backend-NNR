@@ -3,6 +3,7 @@ import { Op } from 'sequelize';
 import { RoomModel, RoomUserModel, UserModel, RoomState } from '../models';
 import { AppContext } from '../appContext';
 import { parseOptionalNumber } from '../utils/parseOptionalNumber';
+import { WorldState } from '../world/WorldState';
 
 
 const createRoom = async (req: Request, res: Response): Promise<Response> => {
@@ -113,7 +114,17 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       userId: userName,
       roomId
     });
-    AppContext.roomManager.getOrCreate(roomId).addPlayer(userName);
+
+    let roomInstance = AppContext.roomManager.get(roomId);
+    if (roomInstance == undefined) {
+      throw new Error("no instance in room manager")
+    } else {
+      if (roomInstance.getWorldState() == WorldState.Lobby) {
+        roomInstance.addPlayer(userName);
+      } else {
+        throw new Error("IPC connection issue, or world state is not lobby")
+      }
+    }
 
     return res.status(200).json({
       message: existing ? 'User already in room' : 'Entered room successfully',

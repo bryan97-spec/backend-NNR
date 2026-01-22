@@ -17,7 +17,7 @@ export class SessionManager {
   }
 
   issueWsToken(payload: WsSessionPayload): string {
-    return jwt.sign(payload, this.secret, { expiresIn: '30s' });
+    return jwt.sign(payload, this.secret, { expiresIn: '24h' });
   }
 
   verifyWsToken(token: string): WsSessionPayload {
