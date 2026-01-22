@@ -15,6 +15,10 @@ export type RoomEnterFormState = {
   userName: string;
 };
 
+export type RoomLeaveFormState = {
+  roomId: string;
+};
+
 export type RoomsState = {
   rooms: GatewayRoom[];
 };

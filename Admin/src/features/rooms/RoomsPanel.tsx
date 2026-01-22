@@ -3,7 +3,12 @@ import { Field } from '../../components/common/Field';
 import { Panel } from '../../components/layout/Panel';
 import type { GatewayRoom } from '../../types/api';
 import { RoomForm } from './RoomForm';
-import type { RoomAddUsersFormState, RoomEnterFormState, RoomFormState } from './rooms.types';
+import type {
+  RoomAddUsersFormState,
+  RoomEnterFormState,
+  RoomFormState,
+  RoomLeaveFormState
+} from './rooms.types';
 
 export type RoomsPanelProps = {
   rooms: GatewayRoom[];
@@ -13,9 +18,12 @@ export type RoomsPanelProps = {
   setAddUsersForm: (value: RoomAddUsersFormState) => void;
   enterRoomForm: RoomEnterFormState;
   setEnterRoomForm: (value: RoomEnterFormState) => void;
+  leaveRoomForm: RoomLeaveFormState;
+  setLeaveRoomForm: (value: RoomLeaveFormState) => void;
   onCreateRoom: () => void;
   onAddUsers: () => void;
   onEnterRoom: () => void;
+  onLeaveRoom: () => void;
   onReloadRooms: () => void;
 };
 
@@ -27,9 +35,12 @@ export function RoomsPanel({
   setAddUsersForm,
   enterRoomForm,
   setEnterRoomForm,
+  leaveRoomForm,
+  setLeaveRoomForm,
   onCreateRoom,
   onAddUsers,
   onEnterRoom,
+  onLeaveRoom,
   onReloadRooms
 }: RoomsPanelProps) {
   return (
@@ -79,6 +90,20 @@ export function RoomsPanel({
           />
           <Button variant="primary" onClick={onEnterRoom}>
             Enter room
+          </Button>
+        </article>
+        <article>
+          <h3>Leave room</h3>
+          <Field
+            label="Room ID"
+            type="number"
+            value={leaveRoomForm.roomId}
+            onChange={(event) =>
+              setLeaveRoomForm({ ...leaveRoomForm, roomId: event.target.value })
+            }
+          />
+          <Button variant="primary" onClick={onLeaveRoom}>
+            Leave room
           </Button>
         </article>
       </section>

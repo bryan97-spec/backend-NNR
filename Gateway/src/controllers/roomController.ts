@@ -76,6 +76,37 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
   }
 };
 
+const leaveRoom = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    const userPayload = req.user;
+    const userName = typeof userPayload === 'string' ? null : userPayload?.user_name;
+    const roomId = Number(req.params.roomId);
+
+    if (!roomId || !userName) {
+      return res.status(400).json({ message: 'Room id and user name are required' });
+    }
+
+    const deletedCount = await RoomUserModel.destroy({
+      where: {
+        room_id: roomId,
+        user_name: userName
+      }
+    });
+
+    if (deletedCount === 0) {
+      return res.status(404).json({ message: 'User not in room' });
+    }
+
+    return res.status(200).json({
+      message: 'Left room successfully',
+      roomId,
+      userName: userName
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
 const addUsersToRoom = async (req: Request, res: Response): Promise<Response> => {
   try {
     const roomId = Number(req.params.roomId);
@@ -121,4 +152,4 @@ const listRooms = async (_req: Request, res: Response): Promise<Response> => {
   }
 };
 
-export { createRoom, addUsersToRoom, listRooms, enterRoom };
+export { createRoom, addUsersToRoom, listRooms, enterRoom, leaveRoom };

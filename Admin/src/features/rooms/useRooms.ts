@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { getGateway, postGateway } from '../../lib/gatewayClient';
 import type { RequestResult } from '../../lib/gatewayClient';
 import type { GatewayRoom } from '../../types/api';
-import type { RoomAddUsersFormState, RoomEnterFormState, RoomFormState } from './rooms.types';
+import type {
+  RoomAddUsersFormState,
+  RoomEnterFormState,
+  RoomFormState,
+  RoomLeaveFormState
+} from './rooms.types';
 
 export type UseRoomsOptions = {
   baseUrl: string;
@@ -23,6 +28,9 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
   const [enterRoomForm, setEnterRoomForm] = useState<RoomEnterFormState>({
     roomId: '',
     userName: ''
+  });
+  const [leaveRoomForm, setLeaveRoomForm] = useState<RoomLeaveFormState>({
+    roomId: ''
   });
 
   const handleRoomCreate = async () => {
@@ -78,6 +86,16 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
     onResponse('Enter room', result);
   };
 
+  const handleLeaveRoom = async () => {
+    const result = await postGateway<{ message: string }>(
+      baseUrl,
+      `/rooms/${leaveRoomForm.roomId}/leave`,
+      {},
+      token
+    );
+    onResponse('Leave room', result);
+  };
+
   return {
     rooms,
     setRooms,
@@ -87,9 +105,12 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
     setAddUsersForm,
     enterRoomForm,
     setEnterRoomForm,
+    leaveRoomForm,
+    setLeaveRoomForm,
     handleRoomCreate,
     handleRoomList,
     handleRoomAddUsers,
-    handleEnterRoom
+    handleEnterRoom,
+    handleLeaveRoom
   };
 }
