@@ -5,8 +5,11 @@ import sequelize from './config/sequelize';
 import './models';
 import jwt from 'jsonwebtoken';
 import { Op } from 'sequelize';
+import path from 'path';
+import { Worker } from 'worker_threads';
 import { WebSocketServer, WebSocket } from 'ws';
-import { RoomUserModel } from './models';
+import { RoomModel, RoomState, RoomUserModel } from './models';
+import { ensureWorldsForRooms, restartWorldForRoom } from './services/worldIpcManager';
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET as string;
@@ -138,6 +141,12 @@ const startServer = async (): Promise<void> => {
   try {
     await sequelize.authenticate();
     await sequelize.sync();
+    const rooms = await RoomModel.findAll({
+      attributes: ['id'],
+      where: { state: { [Op.ne]: RoomState.ended } }
+    });
+    await ensureWorldsForRooms(rooms.map((room) => room.id));
+    startRoomStateWorker();
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
@@ -145,6 +154,23 @@ const startServer = async (): Promise<void> => {
     console.error('Failed to connect to database', error);
     process.exit(1);
   }
+};
+
+const startRoomStateWorker = (): void => {
+  const workerExtension = path.extname(__filename) === '.ts' ? 'ts' : 'js';
+  const workerPath = path.resolve(__dirname, `workers/roomStateWorker.${workerExtension}`);
+  const worker = new Worker(workerPath, { execArgv: process.execArgv });
+  worker.on('message', async (message: { type?: string; roomId?: number }) => {
+    if (message?.type === 'room-restart' && typeof message.roomId === 'number') {
+      await restartWorldForRoom(message.roomId);
+    }
+  });
+  worker.on('error', (error) => {
+    console.error('Room state worker error', error);
+  });
+  worker.on('exit', (code) => {
+    console.warn(`Room state worker exited with code ${code}`);
+  });
 };
 
 startServer();
