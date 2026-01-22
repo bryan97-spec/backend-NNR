@@ -22,6 +22,51 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
   }
 };
 
+const enterRoom = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    const roomId = Number(req.params.roomId);
+    const { userId } = req.body as { userId: number };
+
+    if (!roomId || !userId) {
+      return res.status(400).json({ message: 'Room id and user id are required' });
+    }
+
+    const room = await RoomModel.findByPk(roomId);
+    if (!room) {
+      return res.status(404).json({ message: 'Room not found' });
+    }
+
+    const user = await UserModel.findByPk(userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const existing = await RoomUserModel.findOne({
+      where: {
+        room_id: roomId,
+        user_id: userId
+      }
+    });
+
+    if (existing) {
+      return res.status(200).json({ message: 'User already in room' });
+    }
+
+    await RoomUserModel.create({
+      room_id: roomId,
+      user_id: userId
+    });
+
+    return res.status(200).json({
+      message: 'Entered room successfully',
+      roomId,
+      userId
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
 const addUsersToRoom = async (req: Request, res: Response): Promise<Response> => {
   try {
     const roomId = Number(req.params.roomId);
@@ -67,4 +112,4 @@ const listRooms = async (_req: Request, res: Response): Promise<Response> => {
   }
 };
 
-export { createRoom, addUsersToRoom, listRooms };
+export { createRoom, addUsersToRoom, listRooms, enterRoom };

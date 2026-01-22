@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "main": "dist/server.js",
   "scripts": {
-    "start": "node dist/server.js -p 4000",
+    "start": "node dist/server.js -p 3000",
     "build": "tsc",
-    "dev": "ts-node src/server.ts",
+    "dev": "ts-node src/server.ts -p 3000",
     "sync-db": "ts-node src/scripts/syncModels.ts"
   },
   "dependencies": {
