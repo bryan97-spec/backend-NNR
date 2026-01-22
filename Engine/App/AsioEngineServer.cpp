@@ -66,7 +66,7 @@ int ParseIntOrDefault(const char* text, int default_value)
 
 int main(int argc, char* argv[])
 {
-    int port = ParseIntOrDefault(argc > 1 ? argv[1] : nullptr, 4000);
+    int port = ParseIntOrDefault(argc > 1 ? argv[1] : nullptr, 5000);
     int tick_hz = ParseIntOrDefault(argc > 2 ? argv[2] : nullptr, 60);
     int thread_count = ParseIntOrDefault(argc > 3 ? argv[3] : nullptr, 4);
 

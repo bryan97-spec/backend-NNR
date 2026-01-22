@@ -34,6 +34,7 @@ set(WORLD_LOGIC_SOURCES
     World.Native/src/TerritoryManager.cpp
     World.Native/src/TickThread.cpp
     World.Native/src/WorldLogicCore.cpp
+    World.Native/src/Player.cpp
 )
 
 add_library(world_logic_core ${WORLD_LOGIC_SOURCES})

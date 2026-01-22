@@ -24,10 +24,10 @@
 #include "ArmyManager.h"
 #include "BoundaryManager.h"
 #include "HashThread.h"
-#include "Player.h"
 #include "PlayerNameRebuilder.h"
 #include "SharedState.h"
 #include "TerritoryManager.h"
+#include "Player.h"
 
 // =======================
 // Constants
