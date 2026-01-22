@@ -29,7 +29,8 @@ const shouldAutostart = (): boolean => process.env.WORLD_SERVER_AUTOSTART !== 'f
 
 const getEngineBinaryPath = (): string =>
   process.env.WORLD_SERVER_BINARY ??
-  path.resolve(__dirname, '../../../Engine/App/AsioEngineServer');
+  // path.resolve(__dirname, '../../../Engine/App/AsioEngineServer');
+  path.resolve(__dirname, "../../../Engine/out/build/x64-Debug/engine_server.exe");
 
 const getWorldPort = (roomId: number): number => getBasePort() + roomId;
 

@@ -157,18 +157,31 @@ const startServer = async (): Promise<void> => {
 };
 
 const startRoomStateWorker = (): void => {
-  const workerExtension = path.extname(__filename) === '.ts' ? 'ts' : 'js';
-  const workerPath = path.resolve(__dirname, `workers/roomStateWorker.${workerExtension}`);
-  const worker = new Worker(workerPath, { execArgv: process.execArgv });
-  worker.on('message', async (message: { type?: string; roomId?: number }) => {
-    if (message?.type === 'room-restart' && typeof message.roomId === 'number') {
+  // __dirname will be:
+  // - dist/ when you run: node dist/server.js  (recommended)
+  // - src/  when you run with ts-node (not recommended for workers)
+  //
+  // We want the worker to always be the compiled JS under dist/.
+  const distRoot =
+    path.basename(__dirname) === "dist"
+      ? __dirname
+      : path.resolve(__dirname, "..", "dist");
+
+  const workerPath = path.resolve(distRoot, "workers", "roomStateWorker.js");
+
+  const worker = new Worker(workerPath); // no execArgv needed
+
+  worker.on("message", async (message: { type?: string; roomId?: number }) => {
+    if (message?.type === "room-restart" && typeof message.roomId === "number") {
       await restartWorldForRoom(message.roomId);
     }
   });
-  worker.on('error', (error) => {
-    console.error('Room state worker error', error);
+
+  worker.on("error", (error) => {
+    console.error("Room state worker error", error);
   });
-  worker.on('exit', (code) => {
+
+  worker.on("exit", (code) => {
     console.warn(`Room state worker exited with code ${code}`);
   });
 };
