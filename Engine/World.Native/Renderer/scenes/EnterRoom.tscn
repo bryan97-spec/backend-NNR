@@ -1,0 +1,213 @@
+[gd_scene load_steps=13 format=3 uid="uid://c5n66mpl1kfkx"]
+
+[ext_resource type="Script" uid="uid://3vf6vk7cujo1" path="res://scripts/modules/ui/EnterRoom.gd" id="1_h18le"]
+[ext_resource type="Texture2D" uid="uid://brrwtnhwjpewo" path="res://assets/background.PNG" id="1_l4aiy"]
+[ext_resource type="Texture2D" uid="uid://c7ps1e0n3jfam" path="res://assets/RoomBack/1.PNG" id="3_rgm3t"]
+[ext_resource type="Texture2D" uid="uid://c58byapcj2rxe" path="res://assets/RoomBack/2.PNG" id="4_prfed"]
+[ext_resource type="Texture2D" uid="uid://b1p72iokv6s56" path="res://assets/RoomBack/3.PNG" id="5_27y20"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h18le"]
+content_margin_left = 20.0
+content_margin_right = 20.0
+bg_color = Color(0.25929406, 0.25929353, 0.25929382, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rgm3t"]
+bg_color = Color(0.6, 0.6, 0.6, 0.7019608)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+shadow_color = Color(0, 0, 0, 0.7529412)
+shadow_size = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yba2m"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 0.74509805)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lvveo"]
+bg_color = Color(0.2509804, 0.2509804, 0.2509804, 0.87058824)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5tefs"]
+border_width_left = 9
+border_width_top = 9
+border_width_right = 9
+border_width_bottom = 9
+border_color = Color(0.38483724, 0.29676738, 0.028190952, 0.972549)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rgm3t"]
+texture = ExtResource("3_rgm3t")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_prfed"]
+texture = ExtResource("3_rgm3t")
+
+[node name="EnterRoom" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_h18le")
+
+[node name="Bg" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_l4aiy")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SelectMode" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="VBoxContainer" parent="SelectMode"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="SelectMode/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 96
+text = "TERRITORIAL.IO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameBox" type="LineEdit" parent="SelectMode/Panel"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("StyleBoxFlat_h18le")
+theme_override_styles/focus = SubResource("StyleBoxFlat_rgm3t")
+placeholder_text = "Enter Name"
+
+[node name="Buttons" type="GridContainer" parent="SelectMode/Panel"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+columns = 2
+
+[node name="MultiPlayerBtn" type="Button" parent="SelectMode/Panel/Buttons"]
+custom_minimum_size = Vector2(370, 200)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_yba2m")
+theme_override_styles/hover = SubResource("StyleBoxFlat_lvveo")
+text = "MultiPlayer"
+
+[node name="SinglePlayerBtn" type="Button" parent="SelectMode/Panel/Buttons"]
+custom_minimum_size = Vector2(370, 200)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_yba2m")
+theme_override_styles/hover = SubResource("StyleBoxFlat_lvveo")
+text = "SinglePlayer"
+
+[node name="SelectRoom" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 50
+
+[node name="BntControl" type="Control" parent="SelectRoom"]
+layout_mode = 2
+mouse_filter = 1
+
+[node name="OutBtn" type="Button" parent="SelectRoom/BntControl"]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -150.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Out"
+
+[node name="Rooms" type="CenterContainer" parent="SelectRoom"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EnterRoom" type="GridContainer" parent="SelectRoom/Rooms"]
+clip_contents = true
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="PanelContainer" type="PanelContainer" parent="SelectRoom/Rooms/EnterRoom"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_5tefs")
+
+[node name="RoomOne" type="Button" parent="SelectRoom/Rooms/EnterRoom/PanelContainer"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxTexture_rgm3t")
+theme_override_styles/hover = SubResource("StyleBoxTexture_prfed")
+text = "Room1"
+
+[node name="PanelContainer2" type="PanelContainer" parent="SelectRoom/Rooms/EnterRoom"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_5tefs")
+
+[node name="TextureButton" type="TextureButton" parent="SelectRoom/Rooms/EnterRoom/PanelContainer2"]
+custom_minimum_size = Vector2(300, 300)
+layout_mode = 2
+texture_normal = ExtResource("4_prfed")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="PanelContainer3" type="PanelContainer" parent="SelectRoom/Rooms/EnterRoom"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_5tefs")
+
+[node name="TextureButton" type="TextureButton" parent="SelectRoom/Rooms/EnterRoom/PanelContainer3"]
+custom_minimum_size = Vector2(300, 300)
+layout_mode = 2
+texture_normal = ExtResource("5_27y20")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="ToAuth" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="AuthBtn" type="Button" parent="ToAuth"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "LogIn"

@@ -2,15 +2,5 @@
 
 [ext_resource type="Script" uid="uid://cadmupog5r2ia" path="res://scripts/modules/ui/PlayerCaptionManager.gd" id="1_lxlck"]
 
-[node name="CaptionLayer" type="CanvasLayer"]
-layer = 10
+[node name="CaptionLayer" type="Node2D"]
 script = ExtResource("1_lxlck")
-
-[node name="CaptionRoot" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 1

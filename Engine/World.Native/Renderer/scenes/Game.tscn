@@ -1,27 +1,37 @@
-[gd_scene load_steps=4 format=3 uid="uid://wd4qsajk47sd"]
+[gd_scene load_steps=10 format=3 uid="uid://wd4qsajk47sd"]
 
 [ext_resource type="PackedScene" uid="uid://c8tjet2idpjp1" path="res://scenes/CaptionLayer.tscn" id="1_78awf"]
+[ext_resource type="Script" uid="uid://dp7eogbf57rjc" path="res://scripts/Main.gd" id="1_s0nni"]
 [ext_resource type="Script" uid="uid://cb7k4055h5o1y" path="res://scripts/GameRoot.gd" id="1_u44n3"]
+[ext_resource type="PackedScene" uid="uid://c5n66mpl1kfkx" path="res://scenes/EnterRoom.tscn" id="4_78awf"]
+[ext_resource type="PackedScene" uid="uid://6esisga5rian" path="res://scenes/action_popup.tscn" id="4_s0nni"]
+[ext_resource type="Script" uid="uid://4ym7wopcldt3" path="res://scripts/modules/ui/camera_2d.gd" id="5_aug50"]
+[ext_resource type="PackedScene" uid="uid://b2h6a6by5ltno" path="res://scenes/LoginScreen.tscn" id="7_kiw3p"]
+[ext_resource type="PackedScene" uid="uid://bwaawx4ml5vcf" path="res://scenes/RegisterScreen.tscn" id="8_400sg"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cpr0p"]
-border_width_left = 10
-border_width_top = 10
-border_width_right = 10
-border_width_bottom = 10
-border_color = Color(0.68977356, 0.86706895, 0.29176563, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s0nni"]
+bg_color = Color(0.6909661, 0.7742511, 0.99693114, 1)
 
-[node name="Game" type="Node2D"]
+[node name="Game" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_s0nni")
 
 [node name="Panel" type="Panel" parent="."]
 clip_contents = true
-custom_minimum_size = Vector2(2045, 1096)
-offset_right = 2045.0
-offset_bottom = 1096.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 rotation = -0.0005959616
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_cpr0p")
+theme_override_styles/panel = SubResource("StyleBoxFlat_s0nni")
 
 [node name="Padding" type="MarginContainer" parent="Panel"]
 clip_contents = true
@@ -31,10 +41,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="Panel/Padding"]
 layout_mode = 2
@@ -43,22 +53,39 @@ stretch = true
 [node name="SubViewport" type="SubViewport" parent="Panel/Padding/SubViewportContainer"]
 transparent_bg = true
 handle_input_locally = false
-size = Vector2i(2005, 1056)
+size = Vector2i(1920, 1048)
 render_target_update_mode = 4
 
-[node name="Background" type="ColorRect" parent="Panel/Padding/SubViewportContainer/SubViewport"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.5568628, 0.49803922, 0.44705883, 1)
+[node name="Background" type="Sprite2D" parent="Panel/Padding/SubViewportContainer/SubViewport"]
+centered = false
 
 [node name="World" type="Node2D" parent="Panel/Padding/SubViewportContainer/SubViewport"]
 script = ExtResource("1_u44n3")
 
 [node name="CaptionLayer" parent="Panel/Padding/SubViewportContainer/SubViewport" instance=ExtResource("1_78awf")]
 
+[node name="ActionPopup" parent="Panel/Padding/SubViewportContainer/SubViewport" instance=ExtResource("4_s0nni")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.903137
+offset_top = -115.5
+offset_right = 73.74475
+offset_bottom = 98.1167
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="Camera2D" type="Camera2D" parent="Panel/Padding/SubViewportContainer/SubViewport"]
 position = Vector2(1024, 547)
+script = ExtResource("5_aug50")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="EnterRoom" parent="UILayer" instance=ExtResource("4_78awf")]
+
+[node name="LoginScreen" parent="UILayer" instance=ExtResource("7_kiw3p")]
+
+[node name="RegisterScreen" parent="UILayer" instance=ExtResource("8_400sg")]
+visible = false

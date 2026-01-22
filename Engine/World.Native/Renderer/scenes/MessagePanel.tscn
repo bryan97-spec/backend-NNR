@@ -1,0 +1,30 @@
+[gd_scene load_steps=3 format=3 uid="uid://dmdikshmsfe8r"]
+
+[ext_resource type="Script" uid="uid://cl26eo2usqsqx" path="res://scripts/modules/ui/MessagePanel.gd" id="1_3urcr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3urcr"]
+bg_color = Color(0, 0, 0, 0)
+
+[node name="MessagePanel" type="PanelContainer"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -434.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_3urcr")
+script = ExtResource("1_3urcr")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="Messages" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6

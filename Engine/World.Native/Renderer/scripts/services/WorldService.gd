@@ -1,16 +1,16 @@
 extends Node
 class_name WorldService
 
-var world: WorldLogic
+var world:WorldLogic
 
-func setup(width: int, height: int, player_count: int) -> void:
+func setup(width: int, height: int, player_count: int, background_player: int) -> void:
 	world = WorldLogic.new()
 	add_child(world)
-	world.init(width, height, player_count)
+	world.init(width, height, player_count, background_player)
 
 func start_simulation() -> void:
 	if world:
-		world.start_tick_thread()
+		world.start_world()
 
 func snapshot() -> PackedByteArray:
 	if world == null:
@@ -26,21 +26,21 @@ func set_players(game_players: Array) -> void:
 	if world == null:
 		return
 	if game_players.size() > 0:
-		var sss = world.init_players(game_players)
-		print(sss)
+		world.init_players(game_players)
 
 func get_boundaries_snapshot() -> Dictionary:
 	return {}
 	
-func insert_actions(actions: Array, tick: int) -> void:
+func insert_actions(actions: Array) -> void:
 	if world == null:
 		return
-	world.insert_actions(actions, tick)
+	world.insert_actions(actions)
 
 func get_last_tick_hash() -> Dictionary:
-	if world == null:
-		return {}
-	var hashes = world.get_tick_hashes()
-	if hashes == null or hashes.is_empty():
-		return {}
-	return hashes[hashes.size() - 1]
+	return {}
+	#if world == null:
+		#return {}
+	##var hashes = world.get_tick_hashes()
+	#if hashes == null or hashes.is_empty():
+		#return {}
+	#return hashes[hashes.size() - 1]

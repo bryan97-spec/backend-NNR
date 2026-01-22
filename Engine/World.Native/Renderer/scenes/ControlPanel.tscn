@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://cgl1a5w1ibp0x"]
+[gd_scene load_steps=7 format=3 uid="uid://cgl1a5w1ibp0x"]
 
 [ext_resource type="Script" uid="uid://cl2fegdnyxxoi" path="res://scripts/modules/ui/ControlPanel.gd" id="1_k6njy"]
 
@@ -21,6 +21,20 @@ border_width_top = 3
 border_width_bottom = 3
 border_color = Color(1, 1, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5dfae"]
+bg_color = Color(0.6, 0.6, 0.6, 0.84705883)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7cayk"]
+bg_color = Color(0, 0, 0, 0.6784314)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rcti4"]
+bg_color = Color(0.29411766, 0.29411766, 0.29411766, 0.5764706)
+border_color = Color(1, 1, 1, 1)
+
 [node name="ControlPanel" type="Control"]
 layout_mode = 3
 anchors_preset = 0
@@ -36,10 +50,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 291.0
-offset_top = 705.0
-offset_right = 1291.0
-offset_bottom = 765.0
+offset_left = 629.0
+offset_top = 945.0
+offset_right = 1629.0
+offset_bottom = 1005.0
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
@@ -49,3 +63,36 @@ theme_override_styles/background = SubResource("StyleBoxFlat_k6njy")
 theme_override_styles/fill = SubResource("StyleBoxFlat_smcf5")
 step = 0.1
 value = 50.0
+
+[node name="GameOut" type="Button" parent="."]
+layout_mode = 0
+offset_left = 456.0
+offset_top = 945.0
+offset_right = 560.0
+offset_bottom = 1005.0
+text = "Out
+"
+
+[node name="PanelContainer" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 55.0
+offset_top = 73.0
+offset_right = 258.0
+offset_bottom = 350.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_5dfae")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_7cayk")
+text = "LEADERBOARD"
+horizontal_alignment = 1
+
+[node name="PlayerList" type="ItemList" parent="PanelContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 251)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rcti4")

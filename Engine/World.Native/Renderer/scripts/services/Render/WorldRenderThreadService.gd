@@ -10,7 +10,7 @@ var _running := false
 var _interval_ms := 40
 var _world_svc: WorldService
 
-func start(world_service: WorldService, world_renderer: WorldRenderer, w: int, h: int, palette: PackedColorArray, interval_sec: float) -> void:
+func start(world_service: WorldService, world_renderer: WorldRenderer, interval_sec: float) -> void:
 	stop()
 
 	_world_svc = world_service

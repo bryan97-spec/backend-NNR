@@ -3,29 +3,22 @@ class_name ComponentManager
 
 signal enter_room_pressed
 signal ready_pressed
+signal lobby_close_pressed
 
-signal popup_action_selected(action: int, pos: Vector2)
+signal out_clicked
 
 var ToolbarScene := preload("res://scenes/ControlPanel.tscn")
-var PopupScene := preload("res://scenes/action_popup.tscn")
 var LobbyScene := preload("res://scenes/lobby_screen.tscn")
+var MessagePanelScene := preload("res://scenes/MessagePanel.tscn")
 
 var lobby: LobbyScreen
 var toolbar: ControlPanel = null
-var popup: ActionPopup = null
 var layer: CanvasLayer
-
-var btn_room: Button
+var message_panel: MessagePanel
 
 func setup():
 	layer = CanvasLayer.new()
 	add_child(layer)
-	   
-	btn_room = Button.new()
-	btn_room.text = "Enter Room"
-	btn_room.position = Vector2(100, 50)
-	btn_room.pressed.connect(Callable(self, "_on_enter_room"))
-	layer.add_child(btn_room)
 
 	lobby = LobbyScene.instantiate() as LobbyScreen
 	lobby.visible = false
@@ -33,34 +26,27 @@ func setup():
 	lobby.ready_pressed.connect(
 		func(): ready_pressed.emit()
 	)
+	lobby.close_pressed.connect(
+		func(): lobby_close_pressed.emit()
+	)
 
 	 # 1) add the layer first
 	toolbar = ToolbarScene.instantiate() as ControlPanel
 	toolbar.visible = false
 	layer.add_child(toolbar)
 	
-	# Action popup
-	popup = PopupScene.instantiate() as ActionPopup
-	popup.hide()
-	layer.add_child(popup)
-
-	popup.action_selected.connect(func(action: int, pos: Vector2): popup_action_selected.emit(action, pos))
-
-func show_enter_room() -> void:
-	if btn_room:
-		btn_room.visible = true
-	if toolbar:
-		toolbar.visible = false
+	toolbar.out_clicked.connect(func():
+		out_clicked.emit()	
+	)
+	# message panel
+	message_panel = MessagePanelScene.instantiate() as MessagePanel
+	layer.add_child(message_panel)
 
 func show_enter_game() -> void:
-	if btn_room:
-		btn_room.visible = false
 	if toolbar:
 		toolbar.visible = false
 
 func show_game_ui() -> void:
-	if btn_room:
-		btn_room.visible = false
 	if toolbar:
 		toolbar.visible = true
 
@@ -84,17 +70,8 @@ func _get_army_pro() -> float :
 	return 0.0
 		
 func hide_all() -> void:
-	btn_room.visible = false
 	#btn_game.visible = false
 	toolbar.visible = false
-
-func show_action_popup(pos: Vector2) -> void:
-	if popup:
-		popup.show_at(pos)
-
-func hide_action_popup() -> void:
-	if popup:
-		popup.hide_popup()
 
 func show_lobby() -> void:
 	hide_all()
@@ -107,3 +84,10 @@ func update_lobby_players(room_players: Array, game_players: Array) -> void:
 	# you can decide which list goes where, or show both
 	if lobby:
 		lobby.update_players(room_players, game_players)
+
+func update_player_territories(player_captions: Array) -> void:
+	toolbar.update_player_territories(player_captions)
+
+func push_message(text: String, color: Color = Color.WHITE) -> void:
+	if message_panel:
+		message_panel.add_message(text, color)

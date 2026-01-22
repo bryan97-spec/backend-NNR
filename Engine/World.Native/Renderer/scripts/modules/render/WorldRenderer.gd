@@ -52,7 +52,7 @@ func _draw() -> void:
 		var points: PackedVector2Array = _boundary_points[player]
 
 		for p in points:
-			draw_rect(Rect2(p, Vector2.ONE), color)
+			draw_rect(Rect2(p, Vector2.ONE), Color.BLACK)
 
 func _get_player_color(player: int) -> Color:
 	return Color.from_hsv(float(player % 12) / 12.0, 1.0, 1.0)

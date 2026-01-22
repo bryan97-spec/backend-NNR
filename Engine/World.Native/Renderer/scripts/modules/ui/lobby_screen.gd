@@ -2,11 +2,12 @@ extends Control
 class_name LobbyScreen
 
 signal ready_pressed
+signal close_pressed
 
-@onready var lbl_players: Label = $RootBox/MainBody/PlayersPanel/PlayersVBox/LblPlayersTitle
-@onready var players_grid: GridContainer = $RootBox/MainBody/PlayersPanel/PlayersVBox/PlayerScroll/PlayerGrid
-@onready var btn_ready: Button = $RootBox/BottomBar/BottomButtons/BtnReady
-
+@onready var lbl_players: Label = $PanelContainer/RootBox/MainBody/PlayersPanel/PlayersVBox/LblPlayersTitle
+@onready var players_grid: GridContainer = $PanelContainer/RootBox/MainBody/PlayersPanel/PlayersVBox/PlayerScroll/PlayerGrid
+@onready var btn_ready: Button = $PanelContainer/RootBox/BottomBar/BottomButtons/BtnReady
+@onready var btn_close: Button = $PanelContainer/RootBox/BottomBar/BottomButtons/BtnClose
 
 var PlayerItemScene := preload("res://scenes/PlayerItem.tscn")
 
@@ -14,9 +15,13 @@ var player_items: Dictionary = {}
 
 func _ready() -> void:
 	btn_ready.pressed.connect(_on_ready_pressed)
+	btn_close.pressed.connect(_on_lobby_close_pressed)
 
 func _on_ready_pressed() -> void:
 	ready_pressed.emit()
+
+func _on_lobby_close_pressed() -> void:
+	close_pressed.emit()
 
 func update_players(room_players: Array, game_players: Array) -> void:
 	lbl_players.text = "Players (%d)" % room_players.size()

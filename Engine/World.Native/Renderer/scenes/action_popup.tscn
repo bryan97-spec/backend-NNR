@@ -1,47 +1,91 @@
-[gd_scene load_steps=5 format=3 uid="uid://6esisga5rian"]
+[gd_scene load_steps=6 format=3 uid="uid://6esisga5rian"]
 
-[ext_resource type="PackedScene" uid="uid://cv1drlym02qlt" path="res://ActionPopup.tscn" id="1_rpwun"]
 [ext_resource type="Script" uid="uid://ch87mer72fl0q" path="res://scripts/modules/ui/ActionPopup.gd" id="2_36slg"]
 [ext_resource type="Theme" uid="uid://dwrcdrtpdwgdh" path="res://themes/GoldCircleButton.theme" id="2_fo4yl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_thxjv"]
 bg_color = Color(0, 0, 0, 0)
 
-[node name="ActionPopup" instance=ExtResource("1_rpwun")]
-offset_left = 124.0
-offset_top = 64.0
-offset_right = 233.0
-offset_bottom = 295.0
-size_flags_horizontal = 4
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fo4yl"]
+bg_color = Color(0.32941177, 0.32941177, 0.32941177, 0.627451)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+shadow_color = Color(0, 0, 0, 0.27450982)
+shadow_size = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_36slg"]
+bg_color = Color(0.32941177, 0.32941177, 0.32941177, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_right = 100
+corner_radius_bottom_left = 100
+shadow_color = Color(0, 0, 0, 0.34117648)
+shadow_size = 5
+
+[node name="ActionPopup" type="Panel"]
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_thxjv")
 script = ExtResource("2_36slg")
 
-[node name="VBoxContainer" parent="." index="0"]
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 1
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 118.0
+offset_right = 55.0
 offset_bottom = 212.0
 
-[node name="BtnAction1" parent="VBoxContainer" index="0"]
+[node name="BtnAction1" type="Button" parent="VBoxContainer"]
 custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 4
 theme = ExtResource("2_fo4yl")
+theme_override_styles/normal = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_36slg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_fo4yl")
+text = "A
+"
 
-[node name="BtnAction2" parent="VBoxContainer" index="1"]
+[node name="BtnAction2" type="Button" parent="VBoxContainer"]
 custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 4
 theme = ExtResource("2_fo4yl")
+theme_override_styles/normal = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_36slg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_fo4yl")
 text = "S
 "
 
-[node name="BtnAction3" parent="VBoxContainer" index="2"]
+[node name="BtnAction3" type="Button" parent="VBoxContainer"]
 custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 4
 theme = ExtResource("2_fo4yl")
-text = "R
+theme_override_styles/normal = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_36slg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_fo4yl")
+text = "F
 "
 
-[node name="BtnAction4" parent="VBoxContainer" index="3"]
+[node name="BtnAction4" type="Button" parent="VBoxContainer"]
 custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_horizontal = 4
 theme = ExtResource("2_fo4yl")
+theme_override_styles/normal = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fo4yl")
+theme_override_styles/hover = SubResource("StyleBoxFlat_36slg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_fo4yl")
 text = "E
 "
