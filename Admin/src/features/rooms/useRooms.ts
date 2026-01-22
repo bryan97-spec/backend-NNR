@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { getGateway, postGateway } from '../../lib/gatewayClient';
 import type { RequestResult } from '../../lib/gatewayClient';
 import type { GatewayRoom } from '../../types/api';
-import type { RoomAddUsersFormState, RoomFormState } from './rooms.types';
+import type { RoomAddUsersFormState, RoomEnterFormState, RoomFormState } from './rooms.types';
 
 export type UseRoomsOptions = {
   baseUrl: string;
@@ -19,6 +19,10 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
   const [addUsersForm, setAddUsersForm] = useState<RoomAddUsersFormState>({
     roomId: '',
     userIds: ''
+  });
+  const [enterRoomForm, setEnterRoomForm] = useState<RoomEnterFormState>({
+    roomId: '',
+    userId: ''
   });
 
   const handleRoomCreate = async () => {
@@ -62,6 +66,19 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
     onResponse('Add users to room', result);
   };
 
+  const handleEnterRoom = async () => {
+    const userId = Number(enterRoomForm.userId);
+    const result = await postGateway<{ message: string }>(
+      baseUrl,
+      `/rooms/${enterRoomForm.roomId}/enter`,
+      {
+        userId: Number.isNaN(userId) ? undefined : userId
+      },
+      token
+    );
+    onResponse('Enter room', result);
+  };
+
   return {
     rooms,
     setRooms,
@@ -69,8 +86,11 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
     setRoomForm,
     addUsersForm,
     setAddUsersForm,
+    enterRoomForm,
+    setEnterRoomForm,
     handleRoomCreate,
     handleRoomList,
-    handleRoomAddUsers
+    handleRoomAddUsers,
+    handleEnterRoom
   };
 }
