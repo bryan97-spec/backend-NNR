@@ -1,24 +1,31 @@
 import { DataTypes, Model, Optional } from 'sequelize';
 import sequelize from '../config/sequelize';
 
+enum RoomState {
+  notStarted = "notStarted",
+  started = "started",
+  ended = "ended"
+}
+
+
 interface RoomAttributes {
   id: number;
   name: string;
   start_time?: Date | null;
   end_time?: Date | null;
-  started?: boolean | null;
-  width?: number | null;
-  height?: number | null;
-  map_number?: number | null;
-  max_players?: number | null;
-  players_count?: number | null;
-  speed?: number | null;
-  max_mins?: number | null;
-  army_grow_speed?: number | null;
-  initial_army_size?: number | null;
-  defense_rate?: number | null;
-  defense_base?: number | null;
-  background_player?: number | null;
+  state: RoomState;
+  width: number;
+  height: number;
+  map_number: number;
+  max_players: number;
+  players_count: number;
+  speed: number;
+  max_mins: number;
+  army_grow_speed: number;
+  initial_army_size: number;
+  defense_rate: number;
+  defense_base: number;
+  background_player: number;
   created_at?: Date;
   updated_at?: Date;
 }
@@ -30,19 +37,19 @@ class RoomModel extends Model<RoomAttributes, RoomCreationAttributes> implements
   public name!: string;
   public start_time?: Date | null;
   public end_time?: Date | null;
-  public started?: boolean | null;
-  public width?: number | null;
-  public height?: number | null;
-  public map_number?: number | null;
-  public max_players?: number | null;
-  public players_count?: number | null;
-  public speed?: number | null;
-  public max_mins?: number | null;
-  public army_grow_speed?: number | null;
-  public initial_army_size?: number | null;
-  public defense_rate?: number | null;
-  public defense_base?: number | null;
-  public background_player?: number | null;
+  public state!: RoomState;
+  public width!: number;
+  public height!: number;
+  public map_number!: number;
+  public max_players!: number;
+  public players_count!: number;
+  public speed!: number;
+  public max_mins!: number;
+  public army_grow_speed!: number;
+  public initial_army_size!: number;
+  public defense_rate!: number;
+  public defense_base!: number;
+  public background_player!: number;
   public created_at?: Date;
   public updated_at?: Date;
 }
@@ -67,57 +74,58 @@ RoomModel.init(
       type: DataTypes.DATE,
       allowNull: true
     },
-    started: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true
+    state: {
+      type: DataTypes.ENUM(...Object.values(RoomState)),
+      allowNull: false,
+      defaultValue: RoomState.notStarted
     },
     width: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 80
     },
     height: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 40
     },
     map_number: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 1
     },
     max_players: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 10
     },
     players_count: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 0
     },
     speed: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 1
     },
     max_mins: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 120
     },
     army_grow_speed: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 1
     },
     initial_army_size: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 100
     },
     defense_rate: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 50
     },
     defense_base: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 1
     },
     background_player: {
       type: DataTypes.INTEGER,
-      allowNull: true
+      defaultValue: 0
     }
   },
   {
