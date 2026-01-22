@@ -3,7 +3,12 @@ import { Field } from '../../components/common/Field';
 import { Panel } from '../../components/layout/Panel';
 import type { GatewayRoom } from '../../types/api';
 import { RoomForm } from './RoomForm';
-import type { RoomAddUsersFormState, RoomEnterFormState, RoomFormState } from './rooms.types';
+import type {
+  RoomAddUsersFormState,
+  RoomEnterFormState,
+  RoomFormState,
+  RoomLeaveFormState
+} from './rooms.types';
 
 export type RoomsPanelProps = {
   rooms: GatewayRoom[];
@@ -13,9 +18,12 @@ export type RoomsPanelProps = {
   setAddUsersForm: (value: RoomAddUsersFormState) => void;
   enterRoomForm: RoomEnterFormState;
   setEnterRoomForm: (value: RoomEnterFormState) => void;
+  leaveRoomForm: RoomLeaveFormState;
+  setLeaveRoomForm: (value: RoomLeaveFormState) => void;
   onCreateRoom: () => void;
   onAddUsers: () => void;
   onEnterRoom: () => void;
+  onLeaveRoom: () => void;
   onReloadRooms: () => void;
 };
 
@@ -27,9 +35,12 @@ export function RoomsPanel({
   setAddUsersForm,
   enterRoomForm,
   setEnterRoomForm,
+  leaveRoomForm,
+  setLeaveRoomForm,
   onCreateRoom,
   onAddUsers,
   onEnterRoom,
+  onLeaveRoom,
   onReloadRooms
 }: RoomsPanelProps) {
   return (
@@ -47,13 +58,13 @@ export function RoomsPanel({
             }
           />
           <Field
-            label="User IDs (comma separated)"
+            label="User names (comma separated)"
             type="text"
-            value={addUsersForm.userIds}
+            value={addUsersForm.userNames}
             onChange={(event) =>
-              setAddUsersForm({ ...addUsersForm, userIds: event.target.value })
+              setAddUsersForm({ ...addUsersForm, userNames: event.target.value })
             }
-            placeholder="1, 2, 3"
+            placeholder="alex, bri, cam"
           />
           <Button variant="primary" onClick={onAddUsers}>
             Add users
@@ -70,15 +81,29 @@ export function RoomsPanel({
             }
           />
           <Field
-            label="User ID"
-            type="number"
-            value={enterRoomForm.userId}
+            label="User name"
+            type="text"
+            value={enterRoomForm.userName}
             onChange={(event) =>
-              setEnterRoomForm({ ...enterRoomForm, userId: event.target.value })
+              setEnterRoomForm({ ...enterRoomForm, userName: event.target.value })
             }
           />
           <Button variant="primary" onClick={onEnterRoom}>
             Enter room
+          </Button>
+        </article>
+        <article>
+          <h3>Leave room</h3>
+          <Field
+            label="Room ID"
+            type="number"
+            value={leaveRoomForm.roomId}
+            onChange={(event) =>
+              setLeaveRoomForm({ ...leaveRoomForm, roomId: event.target.value })
+            }
+          />
+          <Button variant="primary" onClick={onLeaveRoom}>
+            Leave room
           </Button>
         </article>
       </section>
@@ -102,7 +127,7 @@ export function RoomsPanel({
                   <h4>{room.name}</h4>
                   <p className="muted">
                     Room ID: {room.id} · Users:{' '}
-                    {room.users?.map((user) => user.user_id).join(', ') || 'None'}
+                    {room.users?.map((user) => user.user_name).join(', ') || 'None'}
                   </p>
                 </li>
               ))}

@@ -1,7 +1,7 @@
 export type GatewayRoom = {
   id: number;
   name: string;
-  users?: { id: number; user_id: string }[];
+  users?: { id: number; user_name: string }[];
 };
 
 export type ResponseState = {

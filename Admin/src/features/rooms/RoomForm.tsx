@@ -19,11 +19,11 @@ export function RoomForm({ form, onChange, onSubmit }: RoomFormProps) {
         onChange={(event) => onChange({ ...form, name: event.target.value })}
       />
       <Field
-        label="User IDs (comma separated)"
+        label="User names (comma separated)"
         type="text"
-        value={form.userIds}
-        onChange={(event) => onChange({ ...form, userIds: event.target.value })}
-        placeholder="1, 2, 3"
+        value={form.userNames}
+        onChange={(event) => onChange({ ...form, userNames: event.target.value })}
+        placeholder="alex, bri, cam"
       />
       <Button variant="primary" onClick={onSubmit}>
         Create room

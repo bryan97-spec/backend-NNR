@@ -15,7 +15,7 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 
 type ClientSession = {
-  userId: number;
+  userName: string;
   rooms: Set<number>;
 };
 
@@ -61,9 +61,9 @@ wss.on('connection', (ws, request) => {
       ws.close(1008, 'Missing token');
       return;
     }
-    const payload = jwt.verify(token, JWT_SECRET) as { id: number };
-    clients.set(ws, { userId: payload.id, rooms: new Set<number>() });
-    sendMessage(ws, { type: 'connected', userId: payload.id });
+    const payload = jwt.verify(token, JWT_SECRET) as { user_name: string };
+    clients.set(ws, { userName: payload.user_name, rooms: new Set<number>() });
+    sendMessage(ws, { type: 'connected', userName: payload.user_name });
   } catch (error) {
     ws.close(1008, 'Invalid token');
     return;
@@ -84,7 +84,7 @@ wss.on('connection', (ws, request) => {
 
       if (message.type === 'join_room' && message.roomId) {
         const membership = await RoomUserModel.findOne({
-          where: { room_id: message.roomId, user_id: session.userId }
+          where: { room_id: message.roomId, user_name: session.userName }
         });
         if (!membership) {
           sendMessage(ws, { type: 'error', message: 'User not in room' });
@@ -98,7 +98,7 @@ wss.on('connection', (ws, request) => {
       if (message.type === 'join_rooms' && message.roomIds && message.roomIds.length > 0) {
         const uniqueRoomIds = Array.from(new Set(message.roomIds));
         const memberships = await RoomUserModel.findAll({
-          where: { room_id: { [Op.in]: uniqueRoomIds }, user_id: session.userId }
+          where: { room_id: { [Op.in]: uniqueRoomIds }, user_name: session.userName }
         });
         const allowedRooms = new Set(memberships.map((membership) => membership.room_id));
         uniqueRoomIds.forEach((roomId) => {

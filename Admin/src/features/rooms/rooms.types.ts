@@ -2,17 +2,21 @@ import type { GatewayRoom } from '../../types/api';
 
 export type RoomFormState = {
   name: string;
-  userIds: string;
+  userNames: string;
 };
 
 export type RoomAddUsersFormState = {
   roomId: string;
-  userIds: string;
+  userNames: string;
 };
 
 export type RoomEnterFormState = {
   roomId: string;
-  userId: string;
+  userName: string;
+};
+
+export type RoomLeaveFormState = {
+  roomId: string;
 };
 
 export type RoomsState = {
