@@ -1,10 +1,6 @@
-export type GatewayRoom = {
-  id: number;
-  name: string;
-  users?: { id: number; user_id: string }[];
-};
+import type { GatewayRoom } from '../types/api';
 
-type RequestResult<T> = {
+export type RequestResult<T> = {
   ok: boolean;
   status: number;
   data: T | null;
@@ -79,3 +75,5 @@ export const getGateway = <T>(baseUrl: string, path: string, token?: string) =>
     method: 'GET',
     headers: buildHeaders(token)
   });
+
+export type { GatewayRoom };
