@@ -6,7 +6,8 @@ import type {
   RoomAddUsersFormState,
   RoomEnterFormState,
   RoomFormState,
-  RoomLeaveFormState
+  RoomLeaveFormState,
+  RoomStartFormState
 } from './rooms.types';
 
 export type UseRoomsOptions = {
@@ -16,10 +17,28 @@ export type UseRoomsOptions = {
 };
 
 export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
+  const parseOptionalNumber = (value: string) => {
+    if (!value.trim()) {
+      return undefined;
+    }
+    const parsed = Number(value);
+    return Number.isNaN(parsed) ? undefined : parsed;
+  };
   const [rooms, setRooms] = useState<GatewayRoom[]>([]);
   const [roomForm, setRoomForm] = useState<RoomFormState>({
     name: '',
-    userNames: ''
+    userNames: '',
+    width: '',
+    height: '',
+    map_number: '',
+    max_players: '',
+    speed: '',
+    max_mins: '',
+    army_grow_speed: '',
+    initial_army_size: '',
+    defense_rate: '',
+    defense_base: '',
+    background_player: ''
   });
   const [addUsersForm, setAddUsersForm] = useState<RoomAddUsersFormState>({
     roomId: '',
@@ -30,6 +49,9 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
     userName: ''
   });
   const [leaveRoomForm, setLeaveRoomForm] = useState<RoomLeaveFormState>({
+    roomId: ''
+  });
+  const [startRoomForm, setStartRoomForm] = useState<RoomStartFormState>({
     roomId: ''
   });
 
@@ -43,7 +65,18 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
       '/rooms',
       {
         name: roomForm.name,
-        userNames: userNames.length > 0 ? userNames : undefined
+        userNames: userNames.length > 0 ? userNames : undefined,
+        width: parseOptionalNumber(roomForm.width),
+        height: parseOptionalNumber(roomForm.height),
+        map_number: parseOptionalNumber(roomForm.map_number),
+        max_players: parseOptionalNumber(roomForm.max_players),
+        speed: parseOptionalNumber(roomForm.speed),
+        max_mins: parseOptionalNumber(roomForm.max_mins),
+        army_grow_speed: parseOptionalNumber(roomForm.army_grow_speed),
+        initial_army_size: parseOptionalNumber(roomForm.initial_army_size),
+        defense_rate: parseOptionalNumber(roomForm.defense_rate),
+        defense_base: parseOptionalNumber(roomForm.defense_base),
+        background_player: parseOptionalNumber(roomForm.background_player)
       },
       token
     );
@@ -96,6 +129,16 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
     onResponse('Leave room', result);
   };
 
+  const handleStartRoom = async () => {
+    const result = await postGateway<{ message: string }>(
+      baseUrl,
+      `/rooms/${startRoomForm.roomId}/start`,
+      {},
+      token
+    );
+    onResponse('Start room', result);
+  };
+
   return {
     rooms,
     setRooms,
@@ -107,10 +150,13 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
     setEnterRoomForm,
     leaveRoomForm,
     setLeaveRoomForm,
+    startRoomForm,
+    setStartRoomForm,
     handleRoomCreate,
     handleRoomList,
     handleRoomAddUsers,
     handleEnterRoom,
-    handleLeaveRoom
+    handleLeaveRoom,
+    handleStartRoom
   };
 }

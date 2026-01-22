@@ -2,13 +2,62 @@ import { Request, Response } from 'express';
 import { Op } from 'sequelize';
 import { RoomModel, RoomUserModel, UserModel } from '../models';
 
+const parseOptionalNumber = (value: unknown): number | undefined => {
+  if (value === null || value === undefined || value === '') {
+    return undefined;
+  }
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? undefined : parsed;
+};
+
 const createRoom = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { name, userNames } = req.body as { name: string; userNames?: string[] };
+    const {
+      name,
+      userNames,
+      width,
+      height,
+      map_number,
+      max_players,
+      speed,
+      max_mins,
+      army_grow_speed,
+      initial_army_size,
+      defense_rate,
+      defense_base,
+      background_player
+    } = req.body as {
+      name: string;
+      userNames?: string[];
+      width?: number | string;
+      height?: number | string;
+      map_number?: number | string;
+      max_players?: number | string;
+      speed?: number | string;
+      max_mins?: number | string;
+      army_grow_speed?: number | string;
+      initial_army_size?: number | string;
+      defense_rate?: number | string;
+      defense_base?: number | string;
+      background_player?: number | string;
+    };
     if (!name) {
       return res.status(400).json({ message: 'Room name is required' });
     }
-    const room = await RoomModel.create({ name });
+    const room = await RoomModel.create({
+      name,
+      width: parseOptionalNumber(width),
+      height: parseOptionalNumber(height),
+      map_number: parseOptionalNumber(map_number),
+      max_players: parseOptionalNumber(max_players),
+      speed: parseOptionalNumber(speed),
+      max_mins: parseOptionalNumber(max_mins),
+      army_grow_speed: parseOptionalNumber(army_grow_speed),
+      initial_army_size: parseOptionalNumber(initial_army_size),
+      defense_rate: parseOptionalNumber(defense_rate),
+      defense_base: parseOptionalNumber(defense_base),
+      background_player: parseOptionalNumber(background_player)
+    });
     if (userNames && userNames.length > 0) {
       const users = await UserModel.findAll({
         where: { user_name: { [Op.in]: userNames } }
@@ -152,4 +201,30 @@ const listRooms = async (_req: Request, res: Response): Promise<Response> => {
   }
 };
 
-export { createRoom, addUsersToRoom, listRooms, enterRoom, leaveRoom };
+const startRoom = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    const roomId = Number(req.params.roomId);
+    if (!roomId) {
+      return res.status(400).json({ message: 'Room id is required' });
+    }
+
+    const room = await RoomModel.findByPk(roomId);
+    if (!room) {
+      return res.status(404).json({ message: 'Room not found' });
+    }
+
+    if (room.state === 'started') {
+      return res.status(400).json({ message: 'Room already started' });
+    }
+
+    room.state = 'started';
+    room.start_time = new Date();
+    await room.save();
+
+    return res.status(200).json({ message: 'Room started', roomId: room.id });
+  } catch (error) {
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+export { createRoom, addUsersToRoom, listRooms, enterRoom, leaveRoom, startRoom };
