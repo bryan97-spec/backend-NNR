@@ -124,10 +124,13 @@ export default function Home() {
         setEnterRoomForm={rooms.setEnterRoomForm}
         leaveRoomForm={rooms.leaveRoomForm}
         setLeaveRoomForm={rooms.setLeaveRoomForm}
+        startRoomForm={rooms.startRoomForm}
+        setStartRoomForm={rooms.setStartRoomForm}
         onCreateRoom={rooms.handleRoomCreate}
         onAddUsers={rooms.handleRoomAddUsers}
         onEnterRoom={rooms.handleEnterRoom}
         onLeaveRoom={rooms.handleLeaveRoom}
+        onStartRoom={rooms.handleStartRoom}
         onReloadRooms={rooms.handleRoomList}
       />
 

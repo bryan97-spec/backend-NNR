@@ -3,7 +3,7 @@ export type GatewayRoom = {
   name: string;
   start_time?: string | null;
   end_time?: string | null;
-  started?: boolean | null;
+  state?: string | null;
   width?: number | null;
   height?: number | null;
   map_number?: number | null;

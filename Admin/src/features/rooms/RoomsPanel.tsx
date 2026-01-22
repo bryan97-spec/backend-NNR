@@ -7,7 +7,8 @@ import type {
   RoomAddUsersFormState,
   RoomEnterFormState,
   RoomFormState,
-  RoomLeaveFormState
+  RoomLeaveFormState,
+  RoomStartFormState
 } from './rooms.types';
 
 export type RoomsPanelProps = {
@@ -20,10 +21,13 @@ export type RoomsPanelProps = {
   setEnterRoomForm: (value: RoomEnterFormState) => void;
   leaveRoomForm: RoomLeaveFormState;
   setLeaveRoomForm: (value: RoomLeaveFormState) => void;
+  startRoomForm: RoomStartFormState;
+  setStartRoomForm: (value: RoomStartFormState) => void;
   onCreateRoom: () => void;
   onAddUsers: () => void;
   onEnterRoom: () => void;
   onLeaveRoom: () => void;
+  onStartRoom: () => void;
   onReloadRooms: () => void;
 };
 
@@ -37,10 +41,13 @@ export function RoomsPanel({
   setEnterRoomForm,
   leaveRoomForm,
   setLeaveRoomForm,
+  startRoomForm,
+  setStartRoomForm,
   onCreateRoom,
   onAddUsers,
   onEnterRoom,
   onLeaveRoom,
+  onStartRoom,
   onReloadRooms
 }: RoomsPanelProps) {
   return (
@@ -106,6 +113,20 @@ export function RoomsPanel({
             Leave room
           </Button>
         </article>
+        <article>
+          <h3>Start room</h3>
+          <Field
+            label="Room ID"
+            type="number"
+            value={startRoomForm.roomId}
+            onChange={(event) =>
+              setStartRoomForm({ ...startRoomForm, roomId: event.target.value })
+            }
+          />
+          <Button variant="primary" onClick={onStartRoom}>
+            Start room
+          </Button>
+        </article>
       </section>
 
       <Panel
@@ -126,7 +147,13 @@ export function RoomsPanel({
                 <li key={room.id}>
                   <h4>{room.name}</h4>
                   <p className="muted">
-                    Room ID: {room.id} · Users:{' '}
+                    Room ID: {room.id}
+                    {room.state ? ` · State: ${room.state}` : ''}
+                    {room.max_players ? ` · Max players: ${room.max_players}` : ''}
+                    {room.width && room.height
+                      ? ` · Size: ${room.width}x${room.height}`
+                      : ''}
+                    {' · '}Users:{' '}
                     {room.users?.map((user) => user.user_name).join(', ') || 'None'}
                   </p>
                 </li>
