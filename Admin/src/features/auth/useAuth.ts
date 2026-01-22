@@ -11,25 +11,25 @@ export type UseAuthOptions = {
 export function useAuth({ baseUrl, onResponse }: UseAuthOptions) {
   const [token, setToken] = useState('');
   const [registerForm, setRegisterForm] = useState<RegisterFormState>({
-    userId: '',
+    userName: '',
     password: '',
     displayName: ''
   });
   const [loginForm, setLoginForm] = useState<LoginFormState>({
-    userId: '',
+    userName: '',
     password: ''
   });
   const [displayNameForm, setDisplayNameForm] = useState<DisplayNameFormState>({
-    userId: '',
+    userName: '',
     displayName: ''
   });
 
   const handleRegister = async () => {
-    const result = await postGateway<{ message: string; userId: number }>(
+    const result = await postGateway<{ message: string; user_name: string }>(
       baseUrl,
       '/auth/register',
       {
-        user_id: registerForm.userId,
+        user_name: registerForm.userName,
         password: registerForm.password,
         display_name: registerForm.displayName || undefined
       }
@@ -39,7 +39,7 @@ export function useAuth({ baseUrl, onResponse }: UseAuthOptions) {
 
   const handleLogin = async () => {
     const result = await postGateway<{ token: string }>(baseUrl, '/auth/login', {
-      user_id: loginForm.userId,
+      user_name: loginForm.userName,
       password: loginForm.password
     });
     onResponse('Login', result);
@@ -55,7 +55,7 @@ export function useAuth({ baseUrl, onResponse }: UseAuthOptions) {
 
   const handleDisplayNameUpdate = async () => {
     const result = await putGateway<{ message: string }>(baseUrl, '/auth/display-name', {
-      user_id: displayNameForm.userId,
+      user_name: displayNameForm.userName,
       display_name: displayNameForm.displayName
     });
     onResponse('Update display name', result);

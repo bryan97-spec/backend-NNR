@@ -32,11 +32,11 @@ export function AuthPanel({
       <article>
         <h3>Register user</h3>
         <Field
-          label="User ID"
+          label="User name"
           type="text"
-          value={registerForm.userId}
+          value={registerForm.userName}
           onChange={(event) =>
-            setRegisterForm({ ...registerForm, userId: event.target.value })
+            setRegisterForm({ ...registerForm, userName: event.target.value })
           }
         />
         <Field
@@ -63,10 +63,10 @@ export function AuthPanel({
       <article>
         <h3>Login / Logout</h3>
         <Field
-          label="User ID"
+          label="User name"
           type="text"
-          value={loginForm.userId}
-          onChange={(event) => setLoginForm({ ...loginForm, userId: event.target.value })}
+          value={loginForm.userName}
+          onChange={(event) => setLoginForm({ ...loginForm, userName: event.target.value })}
         />
         <Field
           label="Password"
@@ -89,11 +89,11 @@ export function AuthPanel({
       <article>
         <h3>Update display name</h3>
         <Field
-          label="User ID"
+          label="User name"
           type="text"
-          value={displayNameForm.userId}
+          value={displayNameForm.userName}
           onChange={(event) =>
-            setDisplayNameForm({ ...displayNameForm, userId: event.target.value })
+            setDisplayNameForm({ ...displayNameForm, userName: event.target.value })
           }
         />
         <Field

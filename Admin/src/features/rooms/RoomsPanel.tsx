@@ -47,13 +47,13 @@ export function RoomsPanel({
             }
           />
           <Field
-            label="User IDs (comma separated)"
+            label="User names (comma separated)"
             type="text"
-            value={addUsersForm.userIds}
+            value={addUsersForm.userNames}
             onChange={(event) =>
-              setAddUsersForm({ ...addUsersForm, userIds: event.target.value })
+              setAddUsersForm({ ...addUsersForm, userNames: event.target.value })
             }
-            placeholder="1, 2, 3"
+            placeholder="alex, bri, cam"
           />
           <Button variant="primary" onClick={onAddUsers}>
             Add users
@@ -70,11 +70,11 @@ export function RoomsPanel({
             }
           />
           <Field
-            label="User ID"
-            type="number"
-            value={enterRoomForm.userId}
+            label="User name"
+            type="text"
+            value={enterRoomForm.userName}
             onChange={(event) =>
-              setEnterRoomForm({ ...enterRoomForm, userId: event.target.value })
+              setEnterRoomForm({ ...enterRoomForm, userName: event.target.value })
             }
           />
           <Button variant="primary" onClick={onEnterRoom}>
@@ -102,7 +102,7 @@ export function RoomsPanel({
                   <h4>{room.name}</h4>
                   <p className="muted">
                     Room ID: {room.id} · Users:{' '}
-                    {room.users?.map((user) => user.user_id).join(', ') || 'None'}
+                    {room.users?.map((user) => user.user_name).join(', ') || 'None'}
                   </p>
                 </li>
               ))}
