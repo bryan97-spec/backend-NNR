@@ -3,6 +3,9 @@ import RoomModel from './roomModel';
 import RoomUserModel from './roomUserModel';
 import HistoryModel from './historyModel';
 
+import { RoomState } from './roomModel';
+
+
 UserModel.belongsToMany(RoomModel, {
   through: RoomUserModel,
   foreignKey: 'user_name',
@@ -27,4 +30,4 @@ HistoryModel.belongsTo(RoomModel, {
   targetKey: 'id'
 });
 
-export { UserModel, RoomModel, RoomUserModel, HistoryModel };
+export { UserModel, RoomModel, RoomUserModel, HistoryModel, RoomState };

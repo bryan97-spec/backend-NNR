@@ -1,7 +1,7 @@
 import { DataTypes, Model, Optional } from 'sequelize';
 import sequelize from '../config/sequelize';
 
-enum RoomState {
+export enum RoomState {
   notStarted = "notStarted",
   started = "started",
   ended = "ended"

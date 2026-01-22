@@ -1,14 +1,8 @@
 import { Request, Response } from 'express';
 import { Op } from 'sequelize';
-import { RoomModel, RoomUserModel, UserModel } from '../models';
+import { RoomModel, RoomUserModel, UserModel, RoomState } from '../models';
+import { parseOptionalNumber } from '../utils/parseOptionalNumber';
 
-const parseOptionalNumber = (value: unknown): number | undefined => {
-  if (value === null || value === undefined || value === '') {
-    return undefined;
-  }
-  const parsed = Number(value);
-  return Number.isNaN(parsed) ? undefined : parsed;
-};
 
 const createRoom = async (req: Request, res: Response): Promise<Response> => {
   try {
@@ -73,7 +67,7 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
     }
     return res.status(201).json({ message: 'Room created', roomId: room.id });
   } catch (error) {
-    return res.status(500).json({ message: 'Server error' });
+    return res.status(500).json({ message: 'createRoom error' });
   }
 };
 
@@ -213,11 +207,11 @@ const startRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(404).json({ message: 'Room not found' });
     }
 
-    if (room.state === 'started') {
+    if (room.state === RoomState.started) {
       return res.status(400).json({ message: 'Room already started' });
     }
 
-    room.state = 'started';
+    room.state = RoomState.started;
     room.start_time = new Date();
     await room.save();
 
