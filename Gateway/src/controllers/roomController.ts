@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { Op } from 'sequelize';
 import { RoomModel, RoomUserModel, UserModel, RoomState } from '../models';
 import { parseOptionalNumber } from '../utils/parseOptionalNumber';
+import { ensureWorldForRoom } from '../services/worldIpcManager';
 
 
 const createRoom = async (req: Request, res: Response): Promise<Response> => {
@@ -65,6 +66,7 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
         { ignoreDuplicates: true }
       );
     }
+    await ensureWorldForRoom(room.id);
     return res.status(201).json({ message: 'Room created', roomId: room.id });
   } catch (error) {
     return res.status(500).json({ message: 'createRoom error' });
@@ -215,6 +217,7 @@ const startRoom = async (req: Request, res: Response): Promise<Response> => {
     room.start_time = new Date();
     await room.save();
 
+    await ensureWorldForRoom(room.id);
     return res.status(200).json({ message: 'Room started', roomId: room.id });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });
