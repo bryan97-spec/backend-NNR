@@ -1,22 +1,24 @@
-import { Room, CreateRoomParams, Room } from '../models/Room';
+import { Room } from '../models/Room';
+import { RoomEntity, RoomState } from '../models/database';
 
 export class RoomManager {
-  private readonly rooms = new Map<string, Room>();
+  private readonly rooms = new Map<number, Room>();
 
   /**
-   * @param params CreateRoomParams
+   * @param roomId Room id
    * @returns Room instance
    * @Attention Room instance is recreated again, losing the data of the old room
    */
-  async createRoom(params: CreateRoomParams): Promise<Room> {
-    // remove same name's room from runtime object
-    if (this.get(params.name) == undefined) {
-      this.destroy(params.name);      
-    } 
+  async createRoom(roomId: number): Promise<Room> {
+    if (this.get(roomId)) {
+      this.destroy(roomId);
+    }
 
-    // create room again
-    let room = await Room.create(params);
-    this.rooms.set(params.name, room);
+    const room = await Room.load(roomId);
+    if (!room) {
+      throw new Error(`Room ${roomId} not found`);
+    }
+    this.rooms.set(roomId, room);
     return room;
   }
 
@@ -31,20 +33,20 @@ export class RoomManager {
     return rooms;
   }
 
-  get(room_name: string): Room | undefined {
-    return this.rooms.get(room_name);
+  get(roomId: number): Room | undefined {
+    return this.rooms.get(roomId);
   }
 
-  ensureRooms(roomIds: number[]): void {
-    roomIds.forEach((roomId) => this.createRoom(roomId));
+  async ensureRooms(roomIds: number[]): Promise<void> {
+    await Promise.all(roomIds.map((roomId) => this.createRoom(roomId)));
   }
 
-  restartWorldForRoom(id: number): void {
-    const room = this.createRoom(id);
+  async restartWorldForRoom(id: number): Promise<void> {
+    const room = await this.createRoom(id);
     room.restartWorld();
   }
 
-  destroy(room_name: string): void {
-    this.rooms.delete(room_name);
+  destroy(roomId: number): void {
+    this.rooms.delete(roomId);
   }
 }
