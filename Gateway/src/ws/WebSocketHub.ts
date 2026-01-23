@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'http';
 import type WebSocket from 'ws';
 import { AppContext } from '../appContext';
-import { WsCloseCode } from './WsCloseCodes';
+import { WsCloseCode } from './WsCloseCode';
 
 export class WebSocketHub {
   handleConnection(ws: WebSocket, request: IncomingMessage): void {

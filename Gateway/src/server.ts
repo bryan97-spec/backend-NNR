@@ -9,6 +9,7 @@ import { Worker } from 'worker_threads';
 import { WebSocketServer } from 'ws';
 import { RoomModel, RoomState } from './models';
 import { AppContext } from './appContext';
+import { WorkerMessageType } from './workers/WorkerMessageType';
 
 const PORT = process.env.PORT || 3000;
 const server = http.createServer(app);
@@ -21,15 +22,11 @@ const startServer = async (): Promise<void> => {
   try {
     await sequelize.authenticate();
     await sequelize.sync();
-    const rooms = await RoomModel.findAll({
-      attributes: ['id'],
-      where: { state: { [Op.ne]: RoomState.ended } }
-    });
 
+    var endedRooms = await AppContext.roomManager.getAllEndedRooms();
+    AppContext.roomManager.ensureRooms(endedRooms.map((room) => room.id));
 
-    // AppContext.roomManager.ensureRooms(rooms.map((room) => room.id));
-
-    // startRoomStateWorker();
+    startRoomStateWorker();
 
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
@@ -55,8 +52,12 @@ const startRoomStateWorker = (): void => {
 
   const worker = new Worker(workerPath); // no execArgv needed
 
-  worker.on("message", async (message: { type?: string; roomId?: number }) => {
-    if (message?.type === "room-restart" && typeof message.roomId === "number") {
+
+  // received room-start message from worker thread so now we start world in the room
+  worker.on("message", async (message: { type?: WorkerMessageType; roomId?: number }) => {
+
+    // Messages handler switcher
+    if (message?.type === WorkerMessageType.RESTART_ROOM && typeof message.roomId === "number") {
       AppContext.roomManager.restartWorldForRoom(message.roomId);
     }
   });
