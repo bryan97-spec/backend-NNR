@@ -1,5 +1,5 @@
-import { Room } from './Room';
-import { RoomModel, RoomState } from '../models';
+import { Room } from '../rooms/Room';
+import { RoomEntity, RoomState } from '../models/database';
 
 export class RoomManager {
   private readonly rooms = new Map<number, Room>();
@@ -13,8 +13,8 @@ export class RoomManager {
     return room;
   }
 
-  async getAllEndedRooms(): Promise<RoomModel[]> {
-    const rooms = await RoomModel.findAll({
+  async getAllEndedRooms(): Promise<RoomEntity[]> {
+    const rooms = await RoomEntity.findAll({
       attributes: ['id'],
       where: {
         state: RoomState.ended

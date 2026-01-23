@@ -1,5 +1,5 @@
 import { DataTypes, Model } from 'sequelize';
-import sequelize from '../config/sequelize';
+import sequelize from '../../config/sequelize';
 
 interface HistoryAttributes {
   room_id: number;
@@ -12,7 +12,7 @@ interface HistoryAttributes {
   updated_at?: Date;
 }
 
-class HistoryModel extends Model<HistoryAttributes> implements HistoryAttributes {
+class HistoryEntity extends Model<HistoryAttributes> implements HistoryAttributes {
   public room_id!: number;
   public start_time!: Date;
   public end_time!: Date | null;
@@ -23,7 +23,7 @@ class HistoryModel extends Model<HistoryAttributes> implements HistoryAttributes
   public updated_at?: Date;
 }
 
-HistoryModel.init(
+HistoryEntity.init(
   {
     room_id: {
       type: DataTypes.INTEGER,
@@ -61,4 +61,4 @@ HistoryModel.init(
   }
 );
 
-export default HistoryModel;
+export default HistoryEntity;

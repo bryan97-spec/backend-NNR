@@ -1,5 +1,5 @@
 import { DataTypes, Model } from 'sequelize';
-import sequelize from '../config/sequelize';
+import sequelize from '../../config/sequelize';
 
 interface RoomUserAttributes {
   room_id: number;
@@ -8,14 +8,14 @@ interface RoomUserAttributes {
   updated_at?: Date;
 }
 
-class RoomUserModel extends Model<RoomUserAttributes> implements RoomUserAttributes {
+class RoomUserEntity extends Model<RoomUserAttributes> implements RoomUserAttributes {
   public room_id!: number;
   public user_name!: string;
   public created_at?: Date;
   public updated_at?: Date;
 }
 
-RoomUserModel.init(
+RoomUserEntity.init(
   {
     room_id: {
       type: DataTypes.INTEGER,
@@ -37,4 +37,4 @@ RoomUserModel.init(
   }
 );
 
-export default RoomUserModel;
+export default RoomUserEntity;

@@ -1,5 +1,5 @@
 import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/sequelize';
+import sequelize from '../../config/sequelize';
 
 export enum RoomState {
   notStarted = "notStarted",
@@ -32,7 +32,7 @@ interface RoomAttributes {
 
 type RoomCreationAttributes = Optional<RoomAttributes, 'id' | 'created_at' | 'updated_at'>;
 
-class RoomModel extends Model<RoomAttributes, RoomCreationAttributes> implements RoomAttributes {
+class RoomEntity extends Model<RoomAttributes, RoomCreationAttributes> implements RoomAttributes {
   public id!: number;
   public name!: string;
   public start_time?: Date | null;
@@ -54,7 +54,7 @@ class RoomModel extends Model<RoomAttributes, RoomCreationAttributes> implements
   public updated_at?: Date;
 }
 
-RoomModel.init(
+RoomEntity.init(
   {
     id: {
       type: DataTypes.INTEGER,
@@ -137,4 +137,4 @@ RoomModel.init(
   }
 );
 
-export default RoomModel;
+export default RoomEntity;

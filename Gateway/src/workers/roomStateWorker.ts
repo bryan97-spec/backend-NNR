@@ -1,6 +1,6 @@
 import { parentPort } from 'worker_threads';
 import sequelize from '../config/sequelize';
-import { RoomModel, RoomState } from '../models';
+import { RoomEntity, RoomState } from '../models/database';
 import { WorkerMessageType } from './WorkerMessageType';
 
 type WorkerMessages = {
@@ -13,7 +13,7 @@ const pollIntervalMs = Number(process.env.ROOM_MONITOR_INTERVAL_MS ?? '5000');
 const pollEndedRooms = async (): Promise<void> => {
 
   // find out the rooms ended and set them started true to begin new world
-  const endedRooms = await RoomModel.findAll({
+  const endedRooms = await RoomEntity.findAll({
     where: {
       state: RoomState.ended
     }

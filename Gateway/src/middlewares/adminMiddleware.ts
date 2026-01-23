@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { UserModel } from '../models';
+import { UserEntity } from '../models/database';
 
 export const adminMiddleware = async (
   req: Request,
@@ -13,7 +13,7 @@ export const adminMiddleware = async (
     return res.status(401).json({ message: 'Unauthorized' });
   }
 
-  const user = await UserModel.findByUserName(userName);
+  const user = await UserEntity.findByUserName(userName);
   if (!user || user.role !== 'admin') {
     return res.status(403).json({ message: 'Admin access required' });
   }

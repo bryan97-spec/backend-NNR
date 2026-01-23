@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import UserModel from '../models/userModel';
+import UserEntity from '../models/database/userEntity';
 import { blacklistToken } from '../utils/tokenBlacklist';
 
 const register = async (req: Request, res: Response): Promise<Response> => {
@@ -15,11 +15,11 @@ const register = async (req: Request, res: Response): Promise<Response> => {
     if (role && role !== 'admin' && role !== 'player') {
       return res.status(400).json({ message: 'Invalid role' });
     }
-    const existingUser = await UserModel.findByUserName(user_name);
+    const existingUser = await UserEntity.findByUserName(user_name);
     if (existingUser) {
       return res.status(400).json({ message: 'User already exists' });
     }
-    const user = await UserModel.createUser(user_name, password, display_name, role);
+    const user = await UserEntity.createUser(user_name, password, display_name, role);
     return res.status(201).json({ message: 'User created', user_name: user.user_name });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });
@@ -29,7 +29,7 @@ const register = async (req: Request, res: Response): Promise<Response> => {
 const login = async (req: Request, res: Response): Promise<Response> => {
   try {
     const { user_name: user_name, password } = req.body as { user_name: string; password: string };
-    const user = await UserModel.findByUserName(user_name);
+    const user = await UserEntity.findByUserName(user_name);
     if (!user) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
@@ -73,7 +73,7 @@ const updateDisplayName = async (req: Request, res: Response): Promise<Response>
     if (!user_name || !display_name) {
       return res.status(400).json({ message: 'User name and display name are required' });
     }
-    const user = await UserModel.findByUserName(user_name);
+    const user = await UserEntity.findByUserName(user_name);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }

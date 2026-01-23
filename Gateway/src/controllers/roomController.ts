@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { Op } from 'sequelize';
-import { RoomModel, RoomUserModel, UserModel, RoomState } from '../models';
+import { RoomEntity, RoomUserEntity, UserEntity, RoomState } from '../models/database';
 import { AppContext } from '../appContext';
 import { parseOptionalNumber } from '../utils/parseOptionalNumber';
 import { WorldState } from '../world/WorldState';
@@ -40,7 +40,7 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
     if (!name) {
       return res.status(400).json({ message: 'Room name is required' });
     }
-    const room = await RoomModel.create({
+    const room = await RoomEntity.create({
       name,
       width: parseOptionalNumber(width),
       height: parseOptionalNumber(height),
@@ -55,14 +55,14 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
       background_player: parseOptionalNumber(background_player)
     });
     if (userNames && userNames.length > 0) {
-      const users = await UserModel.findAll({
+      const users = await UserEntity.findAll({
         where: { user_name: { [Op.in]: userNames } }
       });
       if (users.length === 0) {
         return res.status(400).json({ message: 'No valid users found' });
       }
       const uniqueUserNames = Array.from(new Set(users.map((user) => user.user_name)));
-      await RoomUserModel.bulkCreate(
+      await RoomUserEntity.bulkCreate(
         uniqueUserNames.map((userName) => ({ room_id: room.id, user_name: userName })),
         { ignoreDuplicates: true }
       );
@@ -85,18 +85,18 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(400).json({ message: 'Room id and user name are required' });
     }
 
-    const room = await RoomModel.findByPk(roomId);
+    const room = await RoomEntity.findByPk(roomId);
     if (!room) {
       return res.status(404).json({ message: 'Room not found' });
     }
 
     
-    const user = await UserModel.findByUserName(userName);
+    const user = await UserEntity.findByUserName(userName);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    const existing = await RoomUserModel.findOne({
+    const existing = await RoomUserEntity.findOne({
       where: {
         room_id: roomId,
         user_name: userName
@@ -104,7 +104,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
     });
 
     if (!existing) {
-      await RoomUserModel.create({
+      await RoomUserEntity.create({
         room_id: roomId,
         user_name: userName
       });
@@ -147,7 +147,7 @@ const leaveRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(400).json({ message: 'Room id and user name are required' });
     }
 
-    const deletedCount = await RoomUserModel.destroy({
+    const deletedCount = await RoomUserEntity.destroy({
       where: {
         room_id: roomId,
         user_name: userName
@@ -176,18 +176,18 @@ const addUsersToRoom = async (req: Request, res: Response): Promise<Response> =>
     if (!roomId || !userNames || userNames.length === 0) {
       return res.status(400).json({ message: 'Room id and user names are required' });
     }
-    const room = await RoomModel.findByPk(roomId);
+    const room = await RoomEntity.findByPk(roomId);
     if (!room) {
       return res.status(404).json({ message: 'Room not found' });
     }
-    const users = await UserModel.findAll({
+    const users = await UserEntity.findAll({
       where: { user_name: { [Op.in]: userNames } }
     });
     if (users.length === 0) {
       return res.status(400).json({ message: 'No valid users found' });
     }
     const uniqueUserNames = Array.from(new Set(users.map((user) => user.user_name)));
-    await RoomUserModel.bulkCreate(
+    await RoomUserEntity.bulkCreate(
       uniqueUserNames.map((userName) => ({ room_id: roomId, user_name: userName })),
       { ignoreDuplicates: true }
     );
@@ -199,10 +199,10 @@ const addUsersToRoom = async (req: Request, res: Response): Promise<Response> =>
 
 const listRooms = async (_req: Request, res: Response): Promise<Response> => {
   try {
-    const rooms = await RoomModel.findAll({
+    const rooms = await RoomEntity.findAll({
       include: [
         {
-          model: UserModel,
+          model: UserEntity,
           attributes: ['id', 'user_name'],
           through: { attributes: [] }
         }
@@ -221,7 +221,7 @@ const startRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(400).json({ message: 'Room id is required' });
     }
 
-    const room = await RoomModel.findByPk(roomId);
+    const room = await RoomEntity.findByPk(roomId);
     if (!room) {
       return res.status(404).json({ message: 'Room not found' });
     }

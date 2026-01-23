@@ -2,12 +2,12 @@ import 'dotenv/config';
 import http from 'http';
 import app from './app';
 import sequelize from './config/sequelize';
-import './models';
+import './models/database';
 import { Op } from 'sequelize';
 import path from 'path';
 import { Worker } from 'worker_threads';
 import { WebSocketServer } from 'ws';
-import { RoomModel, RoomState } from './models';
+import { RoomEntity, RoomState } from './models/database';
 import { AppContext } from './appContext';
 import { WorkerMessageType } from './workers/WorkerMessageType';
 
@@ -24,9 +24,9 @@ const startServer = async (): Promise<void> => {
     await sequelize.sync();
 
     var endedRooms = await AppContext.roomManager.getAllEndedRooms();
-    AppContext.roomManager.ensureRooms(endedRooms.map((room) => room.id));
+    // AppContext.roomManager.ensureRooms(endedRooms.map((room) => room.id));
 
-    startRoomStateWorker();
+    // startRoomStateWorker();
 
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
