@@ -1,5 +1,6 @@
 import { DataTypes, Model, Optional } from 'sequelize';
 import sequelize from '../../config/sequelize';
+import { RoomConfigAttributes } from './roomConfigEntity';
 
 export enum RoomState {
   notStarted = "notStarted",
@@ -8,26 +9,10 @@ export enum RoomState {
 }
 
 
-interface RoomAttributes {
-  id: number;
-  name: string;
+interface RoomAttributes extends RoomConfigAttributes {
   start_time?: Date | null;
   end_time?: Date | null;
   state: RoomState;
-  width: number;
-  height: number;
-  map_number: number;
-  max_players: number;
-  players_count: number;
-  speed: number;
-  max_mins: number;
-  army_grow_speed: number;
-  initial_army_size: number;
-  defense_rate: number;
-  defense_base: number;
-  background_player: number;
-  created_at?: Date;
-  updated_at?: Date;
 }
 
 type RoomCreationAttributes = Optional<RoomAttributes, 'id' | 'created_at' | 'updated_at'>;

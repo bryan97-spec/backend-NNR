@@ -67,7 +67,7 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
         { ignoreDuplicates: true }
       );
     }
-    AppContext.roomManager.getOrCreate(room.id);
+    AppContext.roomManager.createRoom(room.id);
     return res.status(201).json({ message: 'Room created', roomId: room.id });
   } catch (error) {
     return res.status(500).json({ message: 'createRoom error' });
@@ -234,7 +234,7 @@ const startRoom = async (req: Request, res: Response): Promise<Response> => {
     room.start_time = new Date();
     await room.save();
 
-    AppContext.roomManager.getOrCreate(room.id);
+    AppContext.roomManager.createRoom(room.id);
     return res.status(200).json({ message: 'Room started', roomId: room.id });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });

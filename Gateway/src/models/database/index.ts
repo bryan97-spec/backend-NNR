@@ -4,6 +4,7 @@ import RoomUserEntity from './roomUserEntity';
 import HistoryEntity from './historyEntity';
 
 import { RoomState } from './roomEntity';
+import RoomConfigEntity from './roomConfigEntity';
 
 
 UserEntity.belongsToMany(RoomEntity, {
@@ -25,9 +26,22 @@ RoomEntity.hasMany(HistoryEntity, {
   sourceKey: 'id'
 });
 
+RoomEntity.hasOne(RoomConfigEntity, {
+  foreignKey: 'room_id',
+  sourceKey: 'id',
+  as: 'config'
+});
+
+// RoomConfig -> Room
+RoomConfigEntity.belongsTo(RoomEntity, {
+  foreignKey: 'room_id',
+  targetKey: 'id',
+  as: 'room'
+});
+
 HistoryEntity.belongsTo(RoomEntity, {
   foreignKey: 'room_id',
   targetKey: 'id'
 });
 
-export { UserEntity, RoomEntity, RoomUserEntity, HistoryEntity, RoomState };
+export { UserEntity, RoomEntity, RoomConfigEntity, RoomUserEntity, HistoryEntity, RoomState };

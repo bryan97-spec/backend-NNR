@@ -1,4 +1,4 @@
-import { RoomManager } from './services/RoomManager';
+import { RoomManager } from './services/RoomService';
 import { SessionManager } from './auth/SessionManager';
 import { WebSocketHub } from './ws/WebSocketHub';
 
