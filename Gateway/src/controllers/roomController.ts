@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { Op } from 'sequelize';
 import { RoomEntity, RoomUserEntity, UserEntity, RoomState } from '../models/database';
+import { User } from '../models/User';
 import { AppContext } from '../appContext';
 import { parseOptionalNumber } from '../utils/parseOptionalNumber';
 import { WorldState } from '../world/WorldState';
@@ -95,6 +96,8 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
+    const userModel = new User(user);
+    userModel.setRoomId(roomId);
 
     const existing = await RoomUserEntity.findOne({
       where: {

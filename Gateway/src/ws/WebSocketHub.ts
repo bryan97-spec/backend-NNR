@@ -2,6 +2,7 @@ import type { IncomingMessage } from 'http';
 import type WebSocket from 'ws';
 import { AppContext } from '../appContext';
 import type { WsSessionPayload } from '../auth/SessionManager';
+import { User } from '../models/User';
 import { WsCloseCode } from './WsCloseCode';
 
 type WebSocketWithSession = WebSocket & {
@@ -18,14 +19,16 @@ export class WebSocketHub {
 
     try {
       const session = AppContext.sessionManager.verifyWsToken(token);
-      const room = AppContext.roomManager.get(session.roomId);
+      const userRoomId = User.getRoomId(session.userId);
+      const roomId = typeof userRoomId === 'number' ? userRoomId : session.roomId;
+      const room = AppContext.roomManager.get(roomId);
       if (!room) {
         ws.close(WsCloseCode.POLICY_VIOLATION, 'Room not found');
         return;
       }
       (ws as WebSocketWithSession).session = {
         userId: session.userId,
-        roomId: session.roomId
+        roomId
       };
       room.attachSocket(session.userId, ws);
     } catch (error) {
