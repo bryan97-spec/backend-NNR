@@ -3,11 +3,9 @@ import http from 'http';
 import app from './app';
 import sequelize from './config/sequelize';
 import './models/database';
-import { Op } from 'sequelize';
 import path from 'path';
 import { Worker } from 'worker_threads';
 import { WebSocketServer } from 'ws';
-import { RoomEntity, RoomState } from './models/database';
 import { AppContext } from './appContext';
 import { WorkerMessageType } from './workers/WorkerMessageType';
 
