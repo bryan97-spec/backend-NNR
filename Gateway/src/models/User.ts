@@ -2,64 +2,71 @@ import { UserEntity, RoomUserEntity } from "./database";
 import { RoomUser } from "./RoomUser";
 
 export class User {
-  private roomUser?: RoomUser;
+    private roomUser?: RoomUser;
 
-  constructor(private readonly entity: UserEntity) {}
+    constructor(private readonly entity: UserEntity) { }
 
-  // -------------------------
-  // Identity
-  // -------------------------
-  get id(): number {
-    return this.entity.id;
-  }
+    // -------------------------
+    // Identity
+    // -------------------------
+    get id(): number {
+        return this.entity.id;
+    }
 
-  get userName(): string {
-    return this.entity.user_name;
-  }
+    get userName(): string {
+        return this.entity.user_name;
+    }
 
-  // -------------------------
-  // Room access
-  // -------------------------
-  get roomId(): number | undefined {
-    return this.roomUser?.roomId;
-  }
+    // -------------------------
+    // Room access
+    // -------------------------
+    get roomId(): number | undefined {
+        return this.roomUser?.roomId;
+    }
 
-  async loadRoom(): Promise<void> {
-    const entity = await RoomUserEntity.findOne({
-      where: { user_name: this.entity.user_name }
-    });
+    async loadRoom(): Promise<void> {
+        const entity = await RoomUserEntity.findOne({
+            where: { user_name: this.entity.user_name }
+        });
 
-    this.roomUser = entity ? new RoomUser(entity) : undefined;
-  }
+        this.roomUser = entity ? new RoomUser(entity) : undefined;
+    }
 
-  async joinRoom(roomId: number): Promise<void> {
-    const entity = await RoomUserEntity.create({
-      room_id: roomId,
-      user_name: this.entity.user_name
-    });
+    async joinRoom(roomId: number): Promise<void> {
+        // 1️⃣ Ensure single room per user
+        await RoomUserEntity.destroy({
+            where: { user_name: this.entity.user_name }
+        });
 
-    this.roomUser = new RoomUser(entity);
-  }
+        // 2️⃣ Create fresh membership
+        const entity = await RoomUserEntity.create({
+            room_id: roomId,
+            user_name: this.entity.user_name
+        });
 
-  async leaveRoom(): Promise<void> {
-    if (!this.roomUser) return;
+        this.roomUser = new RoomUser(entity);
+    }
 
-    await RoomUserEntity.destroy({
-      where: { user_name: this.entity.user_name }
-    });
 
-    this.roomUser = undefined;
-  }
+    async leaveRoom(): Promise<void> {
+        if (!this.roomUser) return;
 
-  // -------------------------
-  // Domain logic
-  // -------------------------
-  isAdmin(): boolean {
-    return this.entity.role === "admin";
-  }
+        await RoomUserEntity.destroy({
+            where: { user_name: this.entity.user_name }
+        });
 
-  async rename(name: string): Promise<void> {
-    this.entity.display_name = name;
-    await this.entity.save();
-  }
+        this.roomUser = undefined;
+    }
+
+    // -------------------------
+    // Domain logic
+    // -------------------------
+    isAdmin(): boolean {
+        return this.entity.role === "admin";
+    }
+
+    async rename(name: string): Promise<void> {
+        this.entity.display_name = name;
+        await this.entity.save();
+    }
 }
