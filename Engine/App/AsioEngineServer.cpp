@@ -5,6 +5,8 @@
 #include <chrono>
 #include <cstring>
 #include <iostream>
+#include <optional>
+#include <sstream>
 #include <thread>
 #include <vector>
 
@@ -33,6 +35,71 @@ void IpcServer::WriteExact(const void* data, size_t size)
 
 namespace
 {
+std::string Trim(const std::string& value)
+{
+    const auto begin = value.find_first_not_of(" \t\r\n");
+    if (begin == std::string::npos)
+    {
+        return {};
+    }
+
+    const auto end = value.find_last_not_of(" \t\r\n");
+    return value.substr(begin, end - begin + 1);
+}
+
+std::optional<std::string> ExtractJsonString(const std::string& payload, const std::string& key)
+{
+    const std::string token = "\"" + key + "\"";
+    const auto key_pos = payload.find(token);
+    if (key_pos == std::string::npos)
+    {
+        return std::nullopt;
+    }
+
+    auto colon_pos = payload.find(':', key_pos + token.size());
+    if (colon_pos == std::string::npos)
+    {
+        return std::nullopt;
+    }
+
+    auto value_pos = payload.find_first_not_of(" \t\r\n", colon_pos + 1);
+    if (value_pos == std::string::npos || payload[value_pos] != '"')
+    {
+        return std::nullopt;
+    }
+
+    ++value_pos;
+    std::string result;
+    result.reserve(32);
+
+    for (size_t i = value_pos; i < payload.size(); ++i)
+    {
+        const char current = payload[i];
+        if (current == '\\' && i + 1 < payload.size())
+        {
+            result.push_back(payload[i + 1]);
+            ++i;
+            continue;
+        }
+
+        if (current == '"')
+        {
+            return result;
+        }
+
+        result.push_back(current);
+    }
+
+    return std::nullopt;
+}
+
+std::string BuildResponse(const std::string& request_id, const std::string& type)
+{
+    std::ostringstream output;
+    output << "{\"type\":\"" << type << "\",\"requestId\":\"" << request_id << "\"}";
+    return output.str();
+}
+
 bool TryParseInt(const char* text, int& value)
 {
     if (!text)
@@ -107,14 +174,59 @@ int main(int argc, char* argv[])
         io_threads.emplace_back([&io_context]() { io_context.run(); });
     }
 
-    std::thread accept_thread([&server, port]() {
+    std::thread accept_thread([&server, &world, port]() {
         std::cout << "Waiting for IPC connection on port " << port << "...\n";
         server.Accept();
         std::cout << "IPC client connected.\n";
 
+        asio::streambuf buffer;
+        asio::error_code error;
         while (true)
         {
-            std::this_thread::sleep_for(std::chrono::seconds(1));
+            const size_t bytes = asio::read_until(server.Socket(), buffer, '\n', error);
+            if (error)
+            {
+                std::cout << "IPC client disconnected: " << error.message() << "\n";
+                break;
+            }
+            (void)bytes;
+
+            std::istream stream(&buffer);
+            std::string line;
+            std::getline(stream, line);
+            line = Trim(line);
+            if (line.empty())
+            {
+                continue;
+            }
+
+            const auto type = ExtractJsonString(line, "type");
+            const auto request_id = ExtractJsonString(line, "requestId");
+            if (type)
+            {
+                if (*type == "input")
+                {
+                    const auto user_id = ExtractJsonString(line, "userId");
+                    std::cout << "Received input message";
+                    if (user_id)
+                    {
+                        std::cout << " from user " << *user_id;
+                    }
+                    std::cout << ".\n";
+                    (void)world;
+                }
+                else
+                {
+                    std::cout << "Received IPC message of type " << *type << ".\n";
+                }
+            }
+
+            if (request_id)
+            {
+                const std::string response = BuildResponse(*request_id, "ack");
+                server.WriteExact(response.c_str(), response.size());
+                server.WriteExact("\n", 1);
+            }
         }
     });
 
