@@ -1,14 +1,16 @@
-import { EventEmitter } from 'events';
+import { EventEmitter, once } from 'events';
 import net from 'net';
 import path from 'path';
 import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
+import { UUID } from 'sequelize';
 
 export type IpcClientOptions = {
   roomId: number;
 };
 
-type PendingMessage = {
+export type PendingMessage = {
   type: string;
+  requestId?: string;
   [key: string]: unknown;
 };
 
@@ -20,89 +22,114 @@ export class IpcClient extends EventEmitter {
 
   constructor(private readonly options: IpcClientOptions) {
     super();
+
     this.on('error', (error) => {
       console.error('IPC client error', error);
     });
-    this.connect();
+
+    // fire-and-forget autoconnect
+    void this.connectAsync();
   }
 
-  send(payload: PendingMessage, timeoutMs = 2000): Promise<PendingMessage | null> {
-    if (!this.socket || this.socket.destroyed) {
-      return Promise.resolve(null);
-    }
-    const response = this.waitForResponse(timeoutMs);
-    this.socket.write(`${JSON.stringify(payload)}\n`);
-    return response;
-  }
+  /* ------------------------------------------------------------------
+   * Public async API
+   * ------------------------------------------------------------------ */
 
-  restart(): boolean {
-    const stopped = this.stop();
-    const connected = this.connect();
-    return stopped || connected;
-  }
-
-  stop(): boolean {
-    let stopped = false;
-    if (this.socket && !this.socket.destroyed) {
-      this.socket.destroy();
-      stopped = true;
-    }
-    if (this.process && !this.process.killed) {
-      this.process.kill();
-      stopped = true;
-    }
-    return stopped;
-  }
-
-  private connect(): boolean {
-    if (this.connecting) {
-      return false;
-    }
-    if (this.socket && !this.socket.destroyed) {
-      return false;
-    }
+  async connectAsync(): Promise<boolean> {
+    if (this.connecting) return false;
+    if (this.socket && !this.socket.destroyed) return true;
 
     this.connecting = true;
     this.startWorldProcess();
 
-    const socket = net.connect({ host: this.getHost(), port: this.getPort() }, () => {
-      this.socket = socket;
-      this.connecting = false;
-      this.emit('connected');
-    });
+    return new Promise((resolve) => {
+      const socket = net.connect(
+        { host: this.getHost(), port: this.getPort() },
+        () => {
+          this.socket = socket;
+          this.connecting = false;
+          this.emit('connected');
+          resolve(true);
+        }
+      );
 
-    socket.on('data', (chunk) => {
-      this.buffer += chunk.toString();
-      this.flushBuffer();
-    });
+      socket.on('data', (chunk) => {
+        this.buffer += chunk.toString();
+        this.flushBuffer();
+      });
 
-    socket.on('error', (error) => {
-      this.connecting = false;
-      this.emit('error', error);
-      if (!socket.destroyed) {
-        socket.destroy();
-      }
-    });
+      socket.on('error', (error) => {
+        this.connecting = false;
+        this.emit('error', error);
+        if (!socket.destroyed) socket.destroy();
+        resolve(false);
+      });
 
-    socket.on('close', () => {
-      if (this.socket === socket) {
-        this.socket = undefined;
-      }
-      this.connecting = false;
-      this.emit('close');
-      this.scheduleReconnect();
+      socket.on('close', () => {
+        if (this.socket === socket) {
+          this.socket = undefined;
+        }
+        this.connecting = false;
+        this.emit('close');
+        this.scheduleReconnect();
+      });
     });
-    return true;
   }
+
+  async restartAsync(): Promise<boolean> {
+    await this.stopAsync();
+    return this.connectAsync();
+  }
+
+  async stopAsync(): Promise<void> {
+    if (this.socket && !this.socket.destroyed) {
+      this.socket.destroy();
+      this.socket = undefined;
+    }
+
+    if (this.process && !this.process.killed) {
+      const child = this.process;
+      child.kill();
+      await once(child, 'exit');
+      this.process = undefined;
+    }
+  }
+
+  /**
+   * Send a request and await the correlated response
+   */
+  async sendAsync<T extends PendingMessage>(
+    payload: PendingMessage,
+    timeoutMs = 2000
+  ): Promise<T | null> {
+    if (!this.socket || this.socket.destroyed) {
+      return null;
+    }
+
+    // Sequelize UUID instead of crypto.randomUUID
+    const requestId = UUID.v4();
+    payload.requestId = requestId;
+
+    const responsePromise = this.waitForResponseById<T>(requestId, timeoutMs);
+    this.socket.write(`${JSON.stringify(payload)}\n`);
+    return responsePromise;
+  }
+
+  /* ------------------------------------------------------------------
+   * Incoming message handling
+   * ------------------------------------------------------------------ */
 
   private flushBuffer(): void {
     let newlineIndex = this.buffer.indexOf('\n');
+
     while (newlineIndex >= 0) {
       const raw = this.buffer.slice(0, newlineIndex).trim();
       this.buffer = this.buffer.slice(newlineIndex + 1);
+
       if (raw.length > 0) {
         this.handleMessage(raw);
       }
+
       newlineIndex = this.buffer.indexOf('\n');
     }
   }
@@ -110,65 +137,76 @@ export class IpcClient extends EventEmitter {
   private handleMessage(raw: string): void {
     try {
       const message = JSON.parse(raw) as PendingMessage;
+
       if (message.type) {
         this.emit(message.type, message);
       }
+
       this.emit('message', message);
-    } catch (error) {
-      return;
+    } catch {
+      // ignore malformed payloads
     }
   }
 
-  private waitForResponse(timeoutMs: number): Promise<PendingMessage | null> {
+  private waitForResponseById<T>(
+    requestId: string,
+    timeoutMs: number
+  ): Promise<T | null> {
     return new Promise((resolve) => {
       let settled = false;
+
       const cleanup = () => {
-        if (settled) {
-          return;
-        }
+        if (settled) return;
         settled = true;
         this.off('message', onMessage);
         this.off('error', onError);
         this.off('close', onClose);
-        if (timer) {
-          clearTimeout(timer);
-        }
+        if (timer) clearTimeout(timer);
       };
+
       const onMessage = (message: PendingMessage) => {
+        if (message.requestId !== requestId) return;
         cleanup();
-        resolve(message);
+        resolve(message as T);
       };
+
       const onError = () => {
         cleanup();
         resolve(null);
       };
+
       const onClose = () => {
         cleanup();
         resolve(null);
       };
-      const timer = timeoutMs > 0
-        ? setTimeout(() => {
-          cleanup();
-          resolve(null);
-        }, timeoutMs)
-        : undefined;
-      this.once('message', onMessage);
+
+      const timer =
+        timeoutMs > 0
+          ? setTimeout(() => {
+              cleanup();
+              resolve(null);
+            }, timeoutMs)
+          : undefined;
+
+      this.on('message', onMessage);
       this.once('error', onError);
       this.once('close', onClose);
     });
   }
 
+  /* ------------------------------------------------------------------
+   * Child process management
+   * ------------------------------------------------------------------ */
+
   private startWorldProcess(): boolean {
-    if (!this.shouldAutostart()) {
-      return false;
-    }
-    if (this.process && !this.process.killed) {
-      return false;
-    }
+    if (!this.shouldAutostart()) return false;
+    if (this.process && !this.process.killed) return false;
 
     const binaryPath = this.getEngineBinaryPath();
     const args = [String(this.getPort())];
+
     this.process = spawn(binaryPath, args, { stdio: 'inherit' });
+
     const child = this.process;
     child.on('exit', (code, signal) => {
       if (this.process === child) {
@@ -176,13 +214,20 @@ export class IpcClient extends EventEmitter {
       }
       this.emit('exit', { code, signal });
     });
+
     return true;
   }
 
   private scheduleReconnect(): void {
     const delay = this.getReconnectDelayMs();
-    setTimeout(() => this.connect(), delay);
+    setTimeout(() => {
+      void this.connectAsync();
+    }, delay);
   }
+
+  /* ------------------------------------------------------------------
+   * Configuration helpers
+   * ------------------------------------------------------------------ */
 
   private getPort(): number {
     return this.getBasePort() + this.options.roomId;
@@ -209,7 +254,10 @@ export class IpcClient extends EventEmitter {
   private getEngineBinaryPath(): string {
     return (
       process.env.WORLD_SERVER_BINARY ??
-      path.resolve(__dirname, '../../../Engine/out/build/x64-Debug/engine_server.exe')
+      path.resolve(
+        __dirname,
+        '../../../Engine/out/build/x64-Debug/engine_server.exe'
+      )
     );
   }
 }
