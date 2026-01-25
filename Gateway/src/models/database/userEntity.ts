@@ -55,7 +55,8 @@ UserEntity.init(
     },
     display_name: {
       type: DataTypes.STRING,
-      allowNull: true
+      allowNull: true,
+      unique: true
     },
     role: {
       type: DataTypes.ENUM('admin', 'player'),
