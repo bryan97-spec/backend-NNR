@@ -26,12 +26,13 @@ export class IpcClient extends EventEmitter {
     this.connect();
   }
 
-  send(payload: PendingMessage): boolean {
+  send(payload: PendingMessage, timeoutMs = 2000): Promise<PendingMessage | null> {
     if (!this.socket || this.socket.destroyed) {
-      return false;
+      return Promise.resolve(null);
     }
+    const response = this.waitForResponse(timeoutMs);
     this.socket.write(`${JSON.stringify(payload)}\n`);
-    return true;
+    return response;
   }
 
   restart(): boolean {
@@ -88,6 +89,7 @@ export class IpcClient extends EventEmitter {
         this.socket = undefined;
       }
       this.connecting = false;
+      this.emit('close');
       this.scheduleReconnect();
     });
     return true;
@@ -111,9 +113,49 @@ export class IpcClient extends EventEmitter {
       if (message.type) {
         this.emit(message.type, message);
       }
+      this.emit('message', message);
     } catch (error) {
       return;
     }
+  }
+
+  private waitForResponse(timeoutMs: number): Promise<PendingMessage | null> {
+    return new Promise((resolve) => {
+      let settled = false;
+      const cleanup = () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        this.off('message', onMessage);
+        this.off('error', onError);
+        this.off('close', onClose);
+        if (timer) {
+          clearTimeout(timer);
+        }
+      };
+      const onMessage = (message: PendingMessage) => {
+        cleanup();
+        resolve(message);
+      };
+      const onError = () => {
+        cleanup();
+        resolve(null);
+      };
+      const onClose = () => {
+        cleanup();
+        resolve(null);
+      };
+      const timer = timeoutMs > 0
+        ? setTimeout(() => {
+          cleanup();
+          resolve(null);
+        }, timeoutMs)
+        : undefined;
+      this.once('message', onMessage);
+      this.once('error', onError);
+      this.once('close', onClose);
+    });
   }
 
   private startWorldProcess(): boolean {
