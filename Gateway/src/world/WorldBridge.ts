@@ -1,6 +1,7 @@
 import { AppContext } from '../appContext';
 import { IpcClient } from '../ipc/IpcClient';
 import { WorldState } from './WorldState';
+import type { WorldTickMessage } from '../types/territorial';
 
 export class WorldBridge {
   private readonly ipc: IpcClient;
@@ -11,9 +12,10 @@ export class WorldBridge {
       const state = typeof message === 'object' && message !== null && 'state' in message
         ? (message as { state: unknown }).state
         : message;
+      const payload: WorldTickMessage = { type: 'world', state };
       AppContext.roomManager
         .get(this.roomId)
-        ?.broadcast({ type: 'world', state });
+        ?.broadcast(payload);
     });
   }
 
