@@ -13,6 +13,7 @@ export type WebSocketPanelProps = {
   onJoinRoom: () => void;
   onLeaveRoom: () => void;
   onJoinRooms: () => void;
+  onEnterWorld: () => void;
   onClearMessages: () => void;
 };
 
@@ -26,6 +27,7 @@ export function WebSocketPanel({
   onJoinRoom,
   onLeaveRoom,
   onJoinRooms,
+  onEnterWorld,
   onClearMessages
 }: WebSocketPanelProps) {
   return (
@@ -71,6 +73,9 @@ export function WebSocketPanel({
           </Button>
           <Button variant="ghost" onClick={onJoinRooms}>
             Join rooms
+          </Button>
+          <Button variant="ghost" onClick={onEnterWorld}>
+            Enter world
           </Button>
         </div>
         <div className="card">

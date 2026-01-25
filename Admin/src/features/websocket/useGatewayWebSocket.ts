@@ -129,6 +129,10 @@ export function useGatewayWebSocket({ baseUrl, token }: UseGatewayWebSocketOptio
     send({ type: 'leave_room', roomId });
   };
 
+  const enterWorld = () => {
+    send({ type: 'enter_world' });
+  };
+
   const clearMessages = () => setMessages([]);
 
   return {
@@ -141,6 +145,7 @@ export function useGatewayWebSocket({ baseUrl, token }: UseGatewayWebSocketOptio
     joinRoom,
     joinRooms,
     leaveRoom,
+    enterWorld,
     clearMessages
   };
 }
