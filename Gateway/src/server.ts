@@ -21,7 +21,7 @@ wss.on('connection', async (ws, request) => {
 const startServer = async (): Promise<void> => {
   try {
     await sequelize.authenticate();
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
 
     const rooms = await AppContext.roomManager.forceStartAllRooms();
     rooms.map(async room => {
