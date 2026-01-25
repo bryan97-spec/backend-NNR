@@ -97,7 +97,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(404).json({ message: 'User not found' });
     }
     const userModel = new User(user);
-    await userModel.joinRoom(roomId); // ✅ correct
+    await userModel.joinRoom(roomId); // correct
 
     const existing = await RoomUserEntity.findOne({
       where: {

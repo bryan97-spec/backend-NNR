@@ -19,10 +19,10 @@ export class WebSocketHub {
     }
 
     try {
-      // 1️⃣ Verify token
+      // Verify token
       const session = AppContext.sessionManager.verifyWsToken(token);
 
-      // 2️⃣ Load user entity
+      // Load user entity
       const userEntity = await UserEntity.findOne({
         where: { user_name: session.user_name }
       });
@@ -32,7 +32,7 @@ export class WebSocketHub {
         return;
       }
 
-      // 3️⃣ Create domain model & load room
+      // Create domain model & load room
       const user = new User(userEntity);
       await user.loadRoom();
 
@@ -41,20 +41,20 @@ export class WebSocketHub {
         return;
       }
 
-      // 4️⃣ Resolve room
+      // Resolve room
       const room = AppContext.roomManager.get(user.roomId);
       if (!room) {
         ws.close(WsCloseCode.POLICY_VIOLATION, 'Room not found');
         return;
       }
 
-      // 5️⃣ Attach session to socket
+      // Attach session to socket
       (ws as WebSocketWithSession).session = {
         user_name: user.userName,
         roomId: user.roomId
       };
 
-      // 6️⃣ Attach socket to room
+      // Attach socket to room
       room.attachSocket(user.userName, ws);
     } catch (error) {
       ws.close(WsCloseCode.POLICY_VIOLATION, 'Invalid token');

@@ -33,12 +33,12 @@ export class User {
     }
 
     async joinRoom(roomId: number): Promise<void> {
-        // 1️⃣ Ensure single room per user
+        // Ensure single room per user
         await RoomUserEntity.destroy({
             where: { user_name: this.entity.user_name }
         });
 
-        // 2️⃣ Create fresh membership
+        // Create fresh membership
         const entity = await RoomUserEntity.create({
             room_id: roomId,
             user_name: this.entity.user_name
