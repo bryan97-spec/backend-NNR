@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { UserModel } from '../models';
+import { UserEntity } from '../models/database';
 
 export const adminMiddleware = async (
   req: Request,
@@ -7,13 +7,13 @@ export const adminMiddleware = async (
   next: NextFunction
 ): Promise<Response | void> => {
   const userPayload = req.user;
-  const userId = typeof userPayload === 'string' ? null : userPayload?.userId;
+  const userName = typeof userPayload === 'string' ? null : userPayload?.user_name;
 
-  if (!userId || typeof userId !== 'string') {
+  if (!userName || typeof userName !== 'string') {
     return res.status(401).json({ message: 'Unauthorized' });
   }
 
-  const user = await UserModel.findByUserId(userId);
+  const user = await UserEntity.findByUserName(userName);
   if (!user || user.role !== 'admin') {
     return res.status(403).json({ message: 'Admin access required' });
   }

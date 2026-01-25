@@ -1,10 +1,10 @@
 import { DataTypes, Model, Optional } from 'sequelize';
 import bcrypt from 'bcrypt';
-import sequelize from '../config/sequelize';
+import sequelize from '../../config/sequelize';
 
 interface UserAttributes {
   id: number;
-  user_id: string;
+  user_name: string;
   display_name?: string;
   password: string;
   role: 'admin' | 'player';
@@ -17,9 +17,9 @@ type UserCreationAttributes = Optional<
   'id' | 'created_at' | 'updated_at' | 'display_name' | 'role'
 >;
 
-class UserModel extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
+class UserEntity extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
   public id!: number;
-  public user_id!: string;
+  public user_name!: string;
   public display_name?: string;
   public password!: string;
   public role!: 'admin' | 'player';
@@ -27,28 +27,28 @@ class UserModel extends Model<UserAttributes, UserCreationAttributes> implements
   public updated_at?: Date;
 
   static async createUser(
-    user_id: string,
+    user_name: string,
     password: string,
     display_name?: string,
     role: 'admin' | 'player' = 'player'
-  ): Promise<UserModel> {
+  ): Promise<UserEntity> {
     const hashedPassword = await bcrypt.hash(password, 10);
-    return UserModel.create({ user_id, password: hashedPassword, display_name, role });
+    return UserEntity.create({ user_name: user_name, password: hashedPassword, display_name, role });
   }
 
-  static async findByUserId(user_id: string): Promise<UserModel | null> {
-    return UserModel.findOne({ where: { user_id } });
+  static async findByUserName(user_name: string): Promise<UserEntity | null> {
+    return UserEntity.findOne({ where: { user_name: user_name } });
   }
 }
 
-UserModel.init(
+UserEntity.init(
   {
     id: {
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true
     },
-    user_id: {
+    user_name: {
       type: DataTypes.STRING,
       allowNull: false,
       unique: true
@@ -76,4 +76,4 @@ UserModel.init(
   }
 );
 
-export default UserModel;
+export default UserEntity;

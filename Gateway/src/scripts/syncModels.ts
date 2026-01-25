@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import sequelize from '../config/sequelize';
-import '../models';
+import '../models/database';
 
 const syncModels = async (): Promise<void> => {
   const shouldForce = process.env.SEQUELIZE_SYNC_FORCE === 'true';

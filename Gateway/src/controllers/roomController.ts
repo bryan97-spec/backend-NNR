@@ -1,22 +1,169 @@
 import { Request, Response } from 'express';
 import { Op } from 'sequelize';
-import { RoomModel, RoomUserModel, UserModel } from '../models';
+import { RoomEntity, RoomUserEntity, UserEntity, RoomState } from '../models/database';
+import { AppContext } from '../appContext';
+import { parseOptionalNumber } from '../utils/parseOptionalNumber';
+import { WorldState } from '../world/WorldState';
+
 
 const createRoom = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { name, userIds } = req.body as { name: string; userIds?: number[] };
+    const {
+      name,
+      userNames,
+      width,
+      height,
+      map_number,
+      max_players,
+      speed,
+      max_mins,
+      army_grow_speed,
+      initial_army_size,
+      defense_rate,
+      defense_base,
+      background_player
+    } = req.body as {
+      name: string;
+      userNames?: string[];
+      width?: number | string;
+      height?: number | string;
+      map_number?: number | string;
+      max_players?: number | string;
+      speed?: number | string;
+      max_mins?: number | string;
+      army_grow_speed?: number | string;
+      initial_army_size?: number | string;
+      defense_rate?: number | string;
+      defense_base?: number | string;
+      background_player?: number | string;
+    };
     if (!name) {
       return res.status(400).json({ message: 'Room name is required' });
     }
-    const room = await RoomModel.create({ name });
-    if (userIds && userIds.length > 0) {
-      const uniqueUserIds = Array.from(new Set(userIds));
-      await RoomUserModel.bulkCreate(
-        uniqueUserIds.map((userId) => ({ room_id: room.id, user_id: userId })),
+    const room = await RoomEntity.create({
+      name,
+      width: parseOptionalNumber(width),
+      height: parseOptionalNumber(height),
+      map_number: parseOptionalNumber(map_number),
+      max_players: parseOptionalNumber(max_players),
+      speed: parseOptionalNumber(speed),
+      max_mins: parseOptionalNumber(max_mins),
+      army_grow_speed: parseOptionalNumber(army_grow_speed),
+      initial_army_size: parseOptionalNumber(initial_army_size),
+      defense_rate: parseOptionalNumber(defense_rate),
+      defense_base: parseOptionalNumber(defense_base),
+      background_player: parseOptionalNumber(background_player)
+    });
+    if (userNames && userNames.length > 0) {
+      const users = await UserEntity.findAll({
+        where: { user_name: { [Op.in]: userNames } }
+      });
+      if (users.length === 0) {
+        return res.status(400).json({ message: 'No valid users found' });
+      }
+      const uniqueUserNames = Array.from(new Set(users.map((user) => user.user_name)));
+      await RoomUserEntity.bulkCreate(
+        uniqueUserNames.map((userName) => ({ room_id: room.id, user_name: userName })),
         { ignoreDuplicates: true }
       );
     }
+    AppContext.roomManager.createRoom(room.id);
     return res.status(201).json({ message: 'Room created', roomId: room.id });
+  } catch (error) {
+    return res.status(500).json({ message: 'createRoom error' });
+  }
+};
+
+const enterRoom = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    const userPayload = req.user;
+    const userName = typeof userPayload === 'string' ? null : userPayload?.user_name;
+    const roomId = Number(req.params.roomId);
+    // const { user_name } = req.body as { user_name: string };
+
+    if (!roomId || !userName) {
+      return res.status(400).json({ message: 'Room id and user name are required' });
+    }
+
+    const room = await RoomEntity.findByPk(roomId);
+    if (!room) {
+      return res.status(404).json({ message: 'Room not found' });
+    }
+
+    
+    const user = await UserEntity.findByUserName(userName);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const existing = await RoomUserEntity.findOne({
+      where: {
+        room_id: roomId,
+        user_name: userName
+      }
+    });
+
+    if (!existing) {
+      await RoomUserEntity.create({
+        room_id: roomId,
+        user_name: userName
+      });
+    }
+
+    const wsToken = AppContext.sessionManager.issueWsToken({
+      userId: userName,
+      roomId
+    });
+
+    let roomInstance = AppContext.roomManager.get(roomId);
+    if (roomInstance == undefined) {
+      throw new Error("no instance in room manager")
+    } else {
+      if (roomInstance.getWorldState() == WorldState.Lobby) {
+        roomInstance.addPlayer(userName);
+      } else {
+        throw new Error("IPC connection issue, or world state is not lobby")
+      }
+    }
+
+    return res.status(200).json({
+      message: existing ? 'User already in room' : 'Entered room successfully',
+      roomId,
+      userName: userName,
+      wsToken
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+const leaveRoom = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    const userPayload = req.user;
+    const userName = typeof userPayload === 'string' ? null : userPayload?.user_name;
+    const roomId = Number(req.params.roomId);
+
+    if (!roomId || !userName) {
+      return res.status(400).json({ message: 'Room id and user name are required' });
+    }
+
+    const deletedCount = await RoomUserEntity.destroy({
+      where: {
+        room_id: roomId,
+        user_name: userName
+      }
+    });
+
+    if (deletedCount === 0) {
+      return res.status(404).json({ message: 'User not in room' });
+    }
+    AppContext.roomManager.get(roomId)?.removePlayer(userName);
+
+    return res.status(200).json({
+      message: 'Left room successfully',
+      roomId,
+      userName: userName
+    });
   } catch (error) {
     return res.status(500).json({ message: 'Server error' });
   }
@@ -25,23 +172,23 @@ const createRoom = async (req: Request, res: Response): Promise<Response> => {
 const addUsersToRoom = async (req: Request, res: Response): Promise<Response> => {
   try {
     const roomId = Number(req.params.roomId);
-    const { userIds } = req.body as { userIds: number[] };
-    if (!roomId || !userIds || userIds.length === 0) {
-      return res.status(400).json({ message: 'Room id and user ids are required' });
+    const { userNames } = req.body as { userNames: string[] };
+    if (!roomId || !userNames || userNames.length === 0) {
+      return res.status(400).json({ message: 'Room id and user names are required' });
     }
-    const room = await RoomModel.findByPk(roomId);
+    const room = await RoomEntity.findByPk(roomId);
     if (!room) {
       return res.status(404).json({ message: 'Room not found' });
     }
-    const users = await UserModel.findAll({
-      where: { id: { [Op.in]: userIds } }
+    const users = await UserEntity.findAll({
+      where: { user_name: { [Op.in]: userNames } }
     });
     if (users.length === 0) {
       return res.status(400).json({ message: 'No valid users found' });
     }
-    const uniqueUserIds = Array.from(new Set(users.map((user) => user.id)));
-    await RoomUserModel.bulkCreate(
-      uniqueUserIds.map((userId) => ({ room_id: roomId, user_id: userId })),
+    const uniqueUserNames = Array.from(new Set(users.map((user) => user.user_name)));
+    await RoomUserEntity.bulkCreate(
+      uniqueUserNames.map((userName) => ({ room_id: roomId, user_name: userName })),
       { ignoreDuplicates: true }
     );
     return res.json({ message: 'Users added to room' });
@@ -52,11 +199,11 @@ const addUsersToRoom = async (req: Request, res: Response): Promise<Response> =>
 
 const listRooms = async (_req: Request, res: Response): Promise<Response> => {
   try {
-    const rooms = await RoomModel.findAll({
+    const rooms = await RoomEntity.findAll({
       include: [
         {
-          model: UserModel,
-          attributes: ['id', 'user_id'],
+          model: UserEntity,
+          attributes: ['id', 'user_name'],
           through: { attributes: [] }
         }
       ]
@@ -67,4 +214,31 @@ const listRooms = async (_req: Request, res: Response): Promise<Response> => {
   }
 };
 
-export { createRoom, addUsersToRoom, listRooms };
+const startRoom = async (req: Request, res: Response): Promise<Response> => {
+  try {
+    const roomId = Number(req.params.roomId);
+    if (!roomId) {
+      return res.status(400).json({ message: 'Room id is required' });
+    }
+
+    const room = await RoomEntity.findByPk(roomId);
+    if (!room) {
+      return res.status(404).json({ message: 'Room not found' });
+    }
+
+    if (room.state === RoomState.started) {
+      return res.status(400).json({ message: 'Room already started' });
+    }
+
+    room.state = RoomState.started;
+    room.start_time = new Date();
+    await room.save();
+
+    AppContext.roomManager.createRoom(room.id);
+    return res.status(200).json({ message: 'Room started', roomId: room.id });
+  } catch (error) {
+    return res.status(500).json({ message: 'Server error' });
+  }
+};
+
+export { createRoom, addUsersToRoom, listRooms, enterRoom, leaveRoom, startRoom };
