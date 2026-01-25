@@ -27,6 +27,13 @@ source /opt/emsdk/emsdk_env.sh
 ## Requirements
 - Nodejs v12.18, or higher
 
+## Database schema sync
+To update the database schema to match the Sequelize models, run:
+```sh
+SEQUELIZE_SYNC_ALTER=true npm run sync-db
+```
+You can also enable sync on startup by setting `SEQUELIZE_SYNC_ALTER=true` (and optionally `SEQUELIZE_SYNC_FORCE=true`) in the environment.
+
 
 
 # AsioEngineServer
@@ -84,5 +91,3 @@ Example:
 ```sh
 ./build/asio_engine_server 4000 60 4
 ```
-
-
