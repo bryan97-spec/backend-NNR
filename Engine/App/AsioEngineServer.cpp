@@ -215,6 +215,16 @@ int main(int argc, char* argv[])
                     std::cout << ".\n";
                     (void)world;
                 }
+                else if (*type == "enter_world")
+                {
+                    const auto user_id = ExtractJsonString(line, "userId");
+                    std::cout << "Received enter_world request";
+                    if (user_id)
+                    {
+                        std::cout << " from user " << *user_id;
+                    }
+                    std::cout << ".\n";
+                }
                 else
                 {
                     std::cout << "Received IPC message of type " << *type << ".\n";
@@ -223,7 +233,8 @@ int main(int argc, char* argv[])
 
             if (request_id)
             {
-                const std::string response = BuildResponse(*request_id, "ack");
+                const std::string response =
+                    BuildResponse(*request_id, type && *type == "enter_world" ? "enter_world_ok" : "ack");
                 server.WriteExact(response.c_str(), response.size());
                 server.WriteExact("\n", 1);
             }

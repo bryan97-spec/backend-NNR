@@ -131,6 +131,14 @@ export class Room {
         }
     }
 
+    private sendToUser(userId: string, payload: Record<string, unknown>): void {
+        const ws = this.sockets.get(userId);
+        if (!ws) {
+            return;
+        }
+        ws.send(JSON.stringify(payload));
+    }
+
     // =====================
     // World interaction
     // =====================
@@ -143,15 +151,60 @@ export class Room {
     }
 
     private onClientMessage(userId: string, raw: WebSocket.RawData): void {
-        if (!this.players.has(userId)) {
-            return;
-        }
-
         try {
             const message = JSON.parse(raw.toString());
+            if (typeof message !== 'object' || message === null) {
+                return;
+            }
+
+            const type = 'type' in message ? (message as { type?: unknown }).type : undefined;
+            if (type === 'enter_world') {
+                this.handleEnterWorld(userId);
+                return;
+            }
+
+            if (!this.players.has(userId)) {
+                return;
+            }
+
             this.world.handlePlayerInput(userId, message);
         } catch {
             // ignore invalid payloads
+        }
+    }
+
+    private handleEnterWorld(userId: string): void {
+        const worldState = this.getWorldState();
+
+        if (!this.players.has(userId)) {
+            if (worldState !== WorldState.Lobby) {
+                this.sendToUser(userId, {
+                    type: 'enter_world_ok',
+                    roomId: this.id,
+                    roomState: this.mapWorldState(worldState)
+                });
+                return;
+            }
+
+            this.addPlayer(userId);
+            this.world.enterWorld(userId);
+        }
+
+        this.sendToUser(userId, {
+            type: 'enter_world_ok',
+            roomId: this.id,
+            roomState: this.mapWorldState(worldState)
+        });
+    }
+
+    private mapWorldState(state: WorldState): number {
+        switch (state) {
+            case WorldState.Lobby:
+                return 1;
+            case WorldState.Running:
+                return 2;
+            default:
+                return 1;
         }
     }
 }
