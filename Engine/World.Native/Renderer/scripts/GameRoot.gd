@@ -155,16 +155,6 @@ func reset_connection() -> void:
 	_shutdown_network()
 
 
-func enter_room(room_id: int, player_label: String) -> void:
-	if net == null:
-		return
-	net.send_signal({
-		"type": "enter_room",
-		"roomId": room_id,
-		"playerLabel": player_label
-	})
-
-
 # -----------------------------------------------------------------------------
 # Network callbacks
 # -----------------------------------------------------------------------------

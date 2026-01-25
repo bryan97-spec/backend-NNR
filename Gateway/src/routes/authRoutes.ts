@@ -7,6 +7,6 @@ const router = Router();
 router.post('/register', register);
 router.post('/login', login);
 router.post('/logout', authMiddleware, logout);
-router.put('/display-name', authMiddleware, updateDisplayName);
+router.post('/display-name', authMiddleware, updateDisplayName);
 
 export default router;
