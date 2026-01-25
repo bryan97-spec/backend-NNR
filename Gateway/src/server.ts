@@ -14,8 +14,8 @@ import { WorkerMessageType } from './workers/WorkerMessageType';
 const PORT = process.env.PORT || 3000;
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
-wss.on('connection', (ws, request) => {
-  AppContext.wsHub.handleConnection(ws, request);
+wss.on('connection', async (ws, request) => {
+  await AppContext.wsHub.handleConnection(ws, request);
 });
 
 const startServer = async (): Promise<void> => {

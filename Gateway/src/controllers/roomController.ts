@@ -97,7 +97,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(404).json({ message: 'User not found' });
     }
     const userModel = new User(user);
-    userModel.setRoomId(roomId);
+    await userModel.joinRoom(roomId); // ✅ correct
 
     const existing = await RoomUserEntity.findOne({
       where: {
@@ -114,7 +114,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
     }
 
     const wsToken = AppContext.sessionManager.issueWsToken({
-      userId: userName,
+      user_name: userName,
       roomId
     });
 

@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 
 export type WsSessionPayload = {
-  userId: string;
+  user_name: string;
   roomId: number;
 };
 
