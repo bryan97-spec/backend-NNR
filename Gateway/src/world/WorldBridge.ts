@@ -21,6 +21,10 @@ export class WorldBridge {
     void this.ipc.sendAsync({ type: 'input', userId, input });
   }
 
+  enterWorld(userId: string): void {
+    void this.ipc.sendAsync({ type: 'enter_world', userId });
+  }
+
   getWorldState(): WorldState {
 
     return WorldState.Lobby;

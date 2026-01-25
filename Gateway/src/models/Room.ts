@@ -158,8 +158,8 @@ export class Room {
             }
 
             const type = 'type' in message ? (message as { type?: unknown }).type : undefined;
-            if (type === 'enter_room') {
-                this.handleEnterRoom(userId);
+            if (type === 'enter_world') {
+                this.handleEnterWorld(userId);
                 return;
             }
 
@@ -173,13 +173,13 @@ export class Room {
         }
     }
 
-    private handleEnterRoom(userId: string): void {
+    private handleEnterWorld(userId: string): void {
         const worldState = this.getWorldState();
 
         if (!this.players.has(userId)) {
             if (worldState !== WorldState.Lobby) {
                 this.sendToUser(userId, {
-                    type: 'enter_room_ok',
+                    type: 'enter_world_ok',
                     roomId: this.id,
                     roomState: this.mapWorldState(worldState)
                 });
@@ -187,10 +187,11 @@ export class Room {
             }
 
             this.addPlayer(userId);
+            this.world.enterWorld(userId);
         }
 
         this.sendToUser(userId, {
-            type: 'enter_room_ok',
+            type: 'enter_world_ok',
             roomId: this.id,
             roomState: this.mapWorldState(worldState)
         });
