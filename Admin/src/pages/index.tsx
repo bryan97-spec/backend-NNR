@@ -144,6 +144,7 @@ export default function Home() {
         onJoinRoom={websocket.joinRoom}
         onLeaveRoom={websocket.leaveRoom}
         onJoinRooms={websocket.joinRooms}
+        onEnterWorld={websocket.enterWorld}
         onClearMessages={websocket.clearMessages}
       />
 
