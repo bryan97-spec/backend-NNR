@@ -1,8 +1,8 @@
+import { randomUUID } from 'crypto';
 import { EventEmitter, once } from 'events';
 import net from 'net';
 import path from 'path';
 import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
-import { UUID } from 'sequelize';
 
 export type IpcClientOptions = {
   roomId: number;
@@ -106,8 +106,7 @@ export class IpcClient extends EventEmitter {
       return null;
     }
 
-    // Sequelize UUID instead of crypto.randomUUID
-    const requestId = UUID.v4();
+    const requestId = randomUUID();
     payload.requestId = requestId;
 
     const responsePromise = this.waitForResponseById<T>(requestId, timeoutMs);
