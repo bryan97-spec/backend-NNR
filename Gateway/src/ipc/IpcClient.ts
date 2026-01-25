@@ -20,36 +20,46 @@ export class IpcClient extends EventEmitter {
 
   constructor(private readonly options: IpcClientOptions) {
     super();
+    this.on('error', (error) => {
+      console.error('IPC client error', error);
+    });
     this.connect();
   }
 
-  send(payload: PendingMessage): void {
+  send(payload: PendingMessage, timeoutMs = 2000): Promise<PendingMessage | null> {
     if (!this.socket || this.socket.destroyed) {
-      return;
+      return Promise.resolve(null);
     }
+    const response = this.waitForResponse(timeoutMs);
     this.socket.write(`${JSON.stringify(payload)}\n`);
+    return response;
   }
 
-  restart(): void {
-    this.stop();
-    this.connect();
+  restart(): boolean {
+    const stopped = this.stop();
+    const connected = this.connect();
+    return stopped || connected;
   }
 
-  stop(): void {
+  stop(): boolean {
+    let stopped = false;
     if (this.socket && !this.socket.destroyed) {
       this.socket.destroy();
+      stopped = true;
     }
     if (this.process && !this.process.killed) {
       this.process.kill();
+      stopped = true;
     }
+    return stopped;
   }
 
-  private connect(): void {
+  private connect(): boolean {
     if (this.connecting) {
-      return;
+      return false;
     }
     if (this.socket && !this.socket.destroyed) {
-      return;
+      return false;
     }
 
     this.connecting = true;
@@ -79,8 +89,10 @@ export class IpcClient extends EventEmitter {
         this.socket = undefined;
       }
       this.connecting = false;
+      this.emit('close');
       this.scheduleReconnect();
     });
+    return true;
   }
 
   private flushBuffer(): void {
@@ -101,17 +113,57 @@ export class IpcClient extends EventEmitter {
       if (message.type) {
         this.emit(message.type, message);
       }
+      this.emit('message', message);
     } catch (error) {
       return;
     }
   }
 
-  private startWorldProcess(): void {
+  private waitForResponse(timeoutMs: number): Promise<PendingMessage | null> {
+    return new Promise((resolve) => {
+      let settled = false;
+      const cleanup = () => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        this.off('message', onMessage);
+        this.off('error', onError);
+        this.off('close', onClose);
+        if (timer) {
+          clearTimeout(timer);
+        }
+      };
+      const onMessage = (message: PendingMessage) => {
+        cleanup();
+        resolve(message);
+      };
+      const onError = () => {
+        cleanup();
+        resolve(null);
+      };
+      const onClose = () => {
+        cleanup();
+        resolve(null);
+      };
+      const timer = timeoutMs > 0
+        ? setTimeout(() => {
+          cleanup();
+          resolve(null);
+        }, timeoutMs)
+        : undefined;
+      this.once('message', onMessage);
+      this.once('error', onError);
+      this.once('close', onClose);
+    });
+  }
+
+  private startWorldProcess(): boolean {
     if (!this.shouldAutostart()) {
-      return;
+      return false;
     }
     if (this.process && !this.process.killed) {
-      return;
+      return false;
     }
 
     const binaryPath = this.getEngineBinaryPath();
@@ -124,6 +176,7 @@ export class IpcClient extends EventEmitter {
       }
       this.emit('exit', { code, signal });
     });
+    return true;
   }
 
   private scheduleReconnect(): void {
