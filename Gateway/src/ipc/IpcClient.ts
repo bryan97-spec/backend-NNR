@@ -23,33 +23,39 @@ export class IpcClient extends EventEmitter {
     this.connect();
   }
 
-  send(payload: PendingMessage): void {
+  send(payload: PendingMessage): boolean {
     if (!this.socket || this.socket.destroyed) {
-      return;
+      return false;
     }
     this.socket.write(`${JSON.stringify(payload)}\n`);
+    return true;
   }
 
-  restart(): void {
-    this.stop();
-    this.connect();
+  restart(): boolean {
+    const stopped = this.stop();
+    const connected = this.connect();
+    return stopped || connected;
   }
 
-  stop(): void {
+  stop(): boolean {
+    let stopped = false;
     if (this.socket && !this.socket.destroyed) {
       this.socket.destroy();
+      stopped = true;
     }
     if (this.process && !this.process.killed) {
       this.process.kill();
+      stopped = true;
     }
+    return stopped;
   }
 
-  private connect(): void {
+  private connect(): boolean {
     if (this.connecting) {
-      return;
+      return false;
     }
     if (this.socket && !this.socket.destroyed) {
-      return;
+      return false;
     }
 
     this.connecting = true;
@@ -81,6 +87,7 @@ export class IpcClient extends EventEmitter {
       this.connecting = false;
       this.scheduleReconnect();
     });
+    return true;
   }
 
   private flushBuffer(): void {
@@ -106,12 +113,12 @@ export class IpcClient extends EventEmitter {
     }
   }
 
-  private startWorldProcess(): void {
+  private startWorldProcess(): boolean {
     if (!this.shouldAutostart()) {
-      return;
+      return false;
     }
     if (this.process && !this.process.killed) {
-      return;
+      return false;
     }
 
     const binaryPath = this.getEngineBinaryPath();
@@ -124,6 +131,7 @@ export class IpcClient extends EventEmitter {
       }
       this.emit('exit', { code, signal });
     });
+    return true;
   }
 
   private scheduleReconnect(): void {
