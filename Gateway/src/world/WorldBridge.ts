@@ -18,7 +18,7 @@ export class WorldBridge {
   }
 
   handlePlayerInput(userId: string, input: unknown): void {
-    this.ipc.send({ type: 'input', userId, input });
+    void this.ipc.sendAsync({ type: 'input', userId, input });
   }
 
   getWorldState(): WorldState {
@@ -27,6 +27,6 @@ export class WorldBridge {
   }
 
   restart(): void {
-    this.ipc.restart();
+    void this.ipc.restartAsync();
   }
 }
