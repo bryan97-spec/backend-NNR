@@ -20,10 +20,21 @@ export interface RoomConfigAttributes {
   updated_at?: Date;
 }
 
-type RoomConfigCreationAttributes = Optional<RoomConfigAttributes, 'id' | 'created_at' | 'updated_at'>;
+interface RoomConfigEntityAttributes extends RoomConfigAttributes {
+  room_id: number;
+}
 
-class RoomConfigEntity extends Model<RoomConfigAttributes, RoomConfigCreationAttributes> implements RoomConfigAttributes {
+type RoomConfigCreationAttributes = Optional<
+  RoomConfigEntityAttributes,
+  'id' | 'created_at' | 'updated_at'
+>;
+
+class RoomConfigEntity
+  extends Model<RoomConfigEntityAttributes, RoomConfigCreationAttributes>
+  implements RoomConfigEntityAttributes
+{
   public id!: number;
+  public room_id!: number;
   public name!: string;
   public width!: number;
   public height!: number;
@@ -47,6 +58,10 @@ RoomConfigEntity.init(
       type: DataTypes.INTEGER,
       autoIncrement: true,
       primaryKey: true
+    },
+    room_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false
     },
     name: {
       type: DataTypes.STRING,
@@ -104,7 +119,7 @@ RoomConfigEntity.init(
   },
   {
     sequelize,
-    tableName: 'rooms',
+    tableName: 'room_configs',
     timestamps: true,
     createdAt: 'created_at',
     updatedAt: 'updated_at'
