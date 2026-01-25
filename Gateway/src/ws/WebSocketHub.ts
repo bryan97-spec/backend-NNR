@@ -1,7 +1,12 @@
 import type { IncomingMessage } from 'http';
 import type WebSocket from 'ws';
 import { AppContext } from '../appContext';
+import type { WsSessionPayload } from '../auth/SessionManager';
 import { WsCloseCode } from './WsCloseCode';
+
+type WebSocketWithSession = WebSocket & {
+  session?: WsSessionPayload;
+};
 
 export class WebSocketHub {
   handleConnection(ws: WebSocket, request: IncomingMessage): void {
@@ -18,6 +23,10 @@ export class WebSocketHub {
         ws.close(WsCloseCode.POLICY_VIOLATION, 'Room not found');
         return;
       }
+      (ws as WebSocketWithSession).session = {
+        userId: session.userId,
+        roomId: session.roomId
+      };
       room.attachSocket(session.userId, ws);
     } catch (error) {
       ws.close(WsCloseCode.POLICY_VIOLATION, 'Invalid token');
