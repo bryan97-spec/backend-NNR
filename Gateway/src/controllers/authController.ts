@@ -68,6 +68,7 @@ const logout = (req: Request, res: Response): Response => {
 };
 
 const updateDisplayName = async (req: Request, res: Response): Promise<Response> => {
+  // TODO: fix this to do wihtout user_name in request
   try {
     const { user_name: user_name, display_name } = req.body as { user_name: string; display_name: string };
     if (!user_name || !display_name) {
@@ -77,6 +78,7 @@ const updateDisplayName = async (req: Request, res: Response): Promise<Response>
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
+    
     user.display_name = display_name;
     await user.save();
     return res.json({ message: 'Display name updated' });
