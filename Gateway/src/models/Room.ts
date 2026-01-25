@@ -64,6 +64,14 @@ export class Room {
     return new Room(entity);
   }
 
+  static async load(roomId: number): Promise<Room | null> {
+    const entity = await RoomEntity.findByPk(roomId);
+    if (!entity) {
+      return null;
+    }
+    return new Room(entity);
+  }
+
   // =====================
   // Read-only DB access
   // =====================

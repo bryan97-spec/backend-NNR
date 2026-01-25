@@ -58,7 +58,7 @@ const startRoomStateWorker = (): void => {
 
     // Messages handler switcher
     if (message?.type === WorkerMessageType.RESTART_ROOM && typeof message.roomId === "number") {
-      AppContext.roomManager.restartWorldForRoom(message.roomId);
+      await AppContext.roomManager.restartWorldForRoom(message.roomId);
     }
   });
 
