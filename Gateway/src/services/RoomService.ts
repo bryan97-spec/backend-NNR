@@ -22,6 +22,17 @@ export class RoomManager {
     return room;
   }
 
+  /**
+   * 
+   * @returns started Rooms
+   */
+  async forceStartAllRooms(): Promise<Room[]> {
+    const rooms = await Room.getAllRooms();
+
+    return rooms;
+  }
+
+
   async getAllEndedRooms(): Promise<RoomEntity[]> {
     const rooms = await RoomEntity.findAll({
       attributes: ['id'],

@@ -4,142 +4,156 @@ import { WorldBridge } from '../world/WorldBridge';
 import { WorldState } from '../world/WorldState';
 
 export type CreateRoomParams = {
-  name: string;
-  width: number;
-  height: number;
+    name: string;
+    width: number;
+    height: number;
 
-  map_number?: number;
-  max_players?: number;
-  speed?: number;
-  max_mins?: number;
-  army_grow_speed?: number;
-  initial_army_size?: number;
-  defense_rate?: number;
-  defense_base?: number;
-  background_player?: number;
+    map_number?: number;
+    max_players?: number;
+    speed?: number;
+    max_mins?: number;
+    army_grow_speed?: number;
+    initial_army_size?: number;
+    defense_rate?: number;
+    defense_base?: number;
+    background_player?: number;
 };
 
 
 export class Room {
-  // =====================
-  // Runtime state
-  // =====================
-  private readonly players = new Set<string>();
-  private readonly sockets = new Map<string, WebSocket>();
-  private readonly world: WorldBridge;
+    // =====================
+    // Runtime state
+    // =====================
+    private readonly players = new Set<string>();
+    private readonly sockets = new Map<string, WebSocket>();
+    private readonly world: WorldBridge;
 
-  // =====================
-  // Construction
-  // =====================
-  private constructor(private readonly entity: RoomEntity) {
-    this.world = new WorldBridge(entity.id);
-  }
-
-  // =====================
-  // Database
-  // =====================
-  static async create(params: CreateRoomParams): Promise<Room> {
-    const [entity] = await RoomEntity.findOrCreate({
-      where: { name: params.name },
-      defaults: {
-        name: params.name,
-        width: params.width,
-        height: params.height,
-
-        state: RoomState.notStarted,
-        players_count: 0,
-
-        map_number: params.map_number ?? 1,
-        max_players: params.max_players ?? 8,
-        speed: params.speed ?? 1,
-        max_mins: params.max_mins ?? 30,
-        army_grow_speed: params.army_grow_speed ?? 1,
-        initial_army_size: params.initial_army_size ?? 10,
-        defense_rate: params.defense_rate ?? 1,
-        defense_base: params.defense_base ?? 1,
-        background_player: params.background_player ?? 0
-      }
-    });
-
-    return new Room(entity);
-  }
-
-  static async load(roomId: number): Promise<Room | null> {
-    const entity = await RoomEntity.findByPk(roomId);
-    if (!entity) {
-      return null;
-    }
-    return new Room(entity);
-  }
-
-  // =====================
-  // Read-only DB access
-  // =====================
-  get id(): number {
-    return this.entity.id;
-  }
-
-  get name(): string {
-    return this.entity.name;
-  }
-
-  // =========================
-  // Runtime Player management
-  // =========================
-  addPlayer(userId: string): void {
-    this.players.add(userId);
-  }
-
-  removePlayer(userId: string): void {
-    this.players.delete(userId);
-    this.sockets.delete(userId);
-  }
-
-  // ==============================
-  // WebSocket handling with client
-  // ==============================
-  attachSocket(userId: string, ws: WebSocket): void {
-    this.sockets.set(userId, ws);
-
-    ws.on('message', (raw) => {
-      this.onClientMessage(userId, raw);
-    });
-
-    ws.on('close', () => {
-      this.sockets.delete(userId);
-    });
-  }
-
-  broadcast(payload: Record<string, unknown>): void {
-    const data = JSON.stringify(payload);
-    for (const ws of this.sockets.values()) {
-      ws.send(data);
-    }
-  }
-
-  // =====================
-  // World interaction
-  // =====================
-  restartWorld(): void {
-    this.world.restart();
-  }
-
-  getWorldState(): WorldState {
-    return this.world.getWorldState();
-  }
-
-  private onClientMessage(userId: string, raw: WebSocket.RawData): void {
-    if (!this.players.has(userId)) {
-      return;
+    // =====================
+    // Construction
+    // =====================
+    private constructor(private readonly entity: RoomEntity) {
+        try {
+            this.entity.state = RoomState.started;
+            this.entity.start_time = new Date();
+            this.world = new WorldBridge(entity.id);
+        } catch (error) {
+            this.entity.state = RoomState.notStarted;
+            this.entity.start_time = null;
+        }
+        this.entity.save();
     }
 
-    try {
-      const message = JSON.parse(raw.toString());
-      this.world.handlePlayerInput(userId, message);
-    } catch {
-      // ignore invalid payloads
+    // =====================
+    // Database
+    // =====================
+    static async getAllRooms(): Promise<Room[]> {
+        const entities = await RoomEntity.findAll();
+
+        return entities.map(entity => new Room(entity));
     }
-  }
+
+    static async create(params: CreateRoomParams): Promise<Room> {
+        const [entity] = await RoomEntity.findOrCreate({
+            where: { name: params.name },
+            defaults: {
+                name: params.name,
+                width: params.width,
+                height: params.height,
+
+                state: RoomState.notStarted,
+                players_count: 0,
+
+                map_number: params.map_number ?? 1,
+                max_players: params.max_players ?? 8,
+                speed: params.speed ?? 1,
+                max_mins: params.max_mins ?? 30,
+                army_grow_speed: params.army_grow_speed ?? 1,
+                initial_army_size: params.initial_army_size ?? 10,
+                defense_rate: params.defense_rate ?? 1,
+                defense_base: params.defense_base ?? 1,
+                background_player: params.background_player ?? 0
+            }
+        });
+
+        return new Room(entity);
+    }
+
+    static async load(roomId: number): Promise<Room | null> {
+        const entity = await RoomEntity.findByPk(roomId);
+        if (!entity) {
+            return null;
+        }
+        return new Room(entity);
+    }
+
+    // =====================
+    // Read-only DB access
+    // =====================
+    get id(): number {
+        return this.entity.id;
+    }
+
+    get name(): string {
+        return this.entity.name;
+    }
+
+    // =========================
+    // Runtime Player management
+    // =========================
+    addPlayer(userId: string): void {
+        this.players.add(userId);
+    }
+
+    removePlayer(userId: string): void {
+        this.players.delete(userId);
+        this.sockets.delete(userId);
+    }
+
+    // ==============================
+    // WebSocket handling with client
+    // ==============================
+    attachSocket(userId: string, ws: WebSocket): void {
+        this.sockets.set(userId, ws);
+
+        ws.on('message', (raw) => {
+            this.onClientMessage(userId, raw);
+        });
+
+        ws.on('close', () => {
+            this.sockets.delete(userId);
+        });
+    }
+
+    broadcast(payload: Record<string, unknown>): void {
+        const data = JSON.stringify(payload);
+        for (const ws of this.sockets.values()) {
+            ws.send(data);
+        }
+    }
+
+    // =====================
+    // World interaction
+    // =====================
+    async restartWorld(): Promise<void> {
+        await this.world.restart();
+    }
+
+    getWorldState(): WorldState {
+        return this.world.getWorldState();
+    }
+
+    private onClientMessage(userId: string, raw: WebSocket.RawData): void {
+        if (!this.players.has(userId)) {
+            return;
+        }
+
+        try {
+            const message = JSON.parse(raw.toString());
+            this.world.handlePlayerInput(userId, message);
+        } catch {
+            // ignore invalid payloads
+        }
+    }
 }
 
 

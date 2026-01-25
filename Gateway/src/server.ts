@@ -23,7 +23,10 @@ const startServer = async (): Promise<void> => {
     await sequelize.authenticate();
     await sequelize.sync();
 
-    var endedRooms = await AppContext.roomManager.getAllEndedRooms();
+    const rooms = await AppContext.roomManager.forceStartAllRooms();
+    rooms.map(async room => {
+      await room.restartWorld();
+    });
     // AppContext.roomManager.ensureRooms(endedRooms.map((room) => room.id));
 
     // startRoomStateWorker();
