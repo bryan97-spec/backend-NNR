@@ -20,6 +20,9 @@ export class IpcClient extends EventEmitter {
 
   constructor(private readonly options: IpcClientOptions) {
     super();
+    this.on('error', (error) => {
+      console.error('IPC client error', error);
+    });
     this.connect();
   }
 
