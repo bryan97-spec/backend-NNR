@@ -130,14 +130,6 @@ func setup_with_token(token: String) -> void:
 	net.setup(Constants.SIGNAL_URL, token)
 
 
-func enter_room(room_id: int, player_label: String) -> void:
-	net.send_signal({
-		"type": "enter_room",
-		"roomId": room_id,
-		"playerName": player_label
-	})
-
-
 func show_lobby() -> void:
 	ui.show_lobby()
 
