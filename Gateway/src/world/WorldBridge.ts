@@ -1,7 +1,7 @@
 import { AppContext } from '../appContext';
 import { IpcClient } from '../ipc/IpcClient';
 import { WorldState } from './WorldState';
-import type { WorldTickMessage } from '../types/territorial';
+import type { WorldTickMessage } from '../types/wsMsgs';
 
 export class WorldBridge {
   private readonly ipc: IpcClient;
