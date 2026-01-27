@@ -2,6 +2,7 @@ import { RoomEntity, RoomState } from "./database";
 import type WebSocket from 'ws';
 import { WorldBridge } from '../world/WorldBridge';
 import { WorldState } from '../world/WorldState';
+import type { ClientToServerWsMessage, ServerToClientWsMessage } from '../types/territorial';
 
 export type CreateRoomParams = {
     name: string;
@@ -124,14 +125,14 @@ export class Room {
         });
     }
 
-    broadcast(payload: Record<string, unknown>): void {
+    broadcast(payload: ServerToClientWsMessage): void {
         const data = JSON.stringify(payload);
         for (const ws of this.sockets.values()) {
             ws.send(data);
         }
     }
 
-    private sendToUser(userId: string, payload: Record<string, unknown>): void {
+    private sendToUser(userId: string, payload: ServerToClientWsMessage): void {
         const ws = this.sockets.get(userId);
         if (!ws) {
             return;
@@ -152,7 +153,7 @@ export class Room {
 
     private onClientMessage(userId: string, raw: WebSocket.RawData): void {
         try {
-            const message = JSON.parse(raw.toString());
+            const message = JSON.parse(raw.toString()) as ClientToServerWsMessage;
             if (typeof message !== 'object' || message === null) {
                 return;
             }
@@ -208,4 +209,3 @@ export class Room {
         }
     }
 }
-
