@@ -16,42 +16,42 @@ export type InitPlayerMessage = {
   initY: number;
 };
 
-export type PlayerNoMessage = {
-  type: 'player_no';
-  playerNo: number;
-};
-
-export type InitStartMessage = {
-  type: 'init_start';
-};
-
 export type PlayerInfo = {
   playerNo: number;
   playerName: string;
 };
 
-export type InitPlayersMessage = {
+export type PlayerNoPayload = {
+  type: 'player_no';
+  playerNo: number;
+};
+
+export type InitStartPayload = {
+  type: 'init_start';
+};
+
+export type InitPlayersPayload = {
   type: 'init_players';
   gamePlayers: PlayerInfo[];
 };
 
-export type GameStartMessage = {
+export type GameStartPayload = {
   type: 'game_start';
 };
 
-export type RoomPlayersMessage = {
+export type RoomPlayersPayload = {
   type: 'room_players';
   roomPlayers: PlayerInfo[];
   gamePlayers: PlayerInfo[];
 };
 
-export type ArmiesMessage = {
+export type ArmiesPayload = {
   type: 'armies';
   armies: number[];
 };
 
-export type TickActionsMessage = {
-  type: 'tick';
+export type TickActionsPayload = {
+  type: 'actions';
   actions: unknown[];
 };
 
@@ -63,14 +63,30 @@ export type PlayerCaption = {
   y: number;
 };
 
-export type PlayerCaptionMessage = {
+export type PlayerCaptionPayload = {
   type: 'player_caption';
   captions: PlayerCaption[];
 };
 
-export type DefeatedMessage = {
+export type DefeatedPayload = {
   type: 'defeated';
   defeated: number[];
+};
+
+export type TickPayload =
+  | PlayerNoPayload
+  | InitStartPayload
+  | InitPlayersPayload
+  | GameStartPayload
+  | RoomPlayersPayload
+  | ArmiesPayload
+  | TickActionsPayload
+  | PlayerCaptionPayload
+  | DefeatedPayload;
+
+export type TickMessage = {
+  type: 'tick';
+  payload: TickPayload;
 };
 
 export type EnterWorldOkMessage = {
@@ -93,12 +109,4 @@ export type ClientToServerWsMessage =
 export type ServerToClientWsMessage =
   | EnterWorldOkMessage
   | WorldTickMessage
-  | PlayerNoMessage
-  | InitStartMessage
-  | InitPlayersMessage
-  | GameStartMessage
-  | RoomPlayersMessage
-  | ArmiesMessage
-  | TickActionsMessage
-  | PlayerCaptionMessage
-  | DefeatedMessage;
+  | TickMessage;
