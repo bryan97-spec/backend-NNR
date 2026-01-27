@@ -1,5 +1,15 @@
+/* ============================================================
+ * 1. Main Messages
+ * ============================================================ */
+
 export type EnterWorldClientMessage = {
   type: 'enter_world';
+};
+
+export type InitPlayerMessage = {
+  type: 'init_player';
+  initX: number;
+  initY: number;
 };
 
 export type ActionMessage = {
@@ -8,12 +18,6 @@ export type ActionMessage = {
   fromPlayer: number;
   toPlayer: number;
   amount: number;
-};
-
-export type InitPlayerMessage = {
-  type: 'init_player';
-  initX: number;
-  initY: number;
 };
 
 export type PlayerInfo = {
@@ -28,6 +32,10 @@ export type PlayerCaption = {
   x: number;
   y: number;
 };
+
+/* ============================================================
+ * 2. Tick Payload
+ * ============================================================ */
 
 export type PlayerNoPayload = {
   playerNo: number;
@@ -59,52 +67,141 @@ export type DefeatedPayload = {
 };
 
 export type TickPayload = {
-  // identity / lifecycle
   playerNo?: PlayerNoPayload;
   initPlayers?: InitPlayersPayload;
   roomPlayers?: RoomPlayersPayload;
 
-  // game state
   armies?: ArmiesPayload;
   actions?: TickActionsPayload;
   captions?: PlayerCaptionPayload;
   defeated?: DefeatedPayload;
 
-  // optional flags
   gameStart?: boolean;
 };
 
+/* ============================================================
+ * 3. Tick Slot Definition
+ * ============================================================ */
 
-export type ServerTickPayload = {
-  // room / session
+export enum TickSlot {
+  PlayerNo    = 0,
+  InitPlayers = 1,
+  RoomPlayers = 2,
+  Armies      = 3,
+  Actions     = 4,
+  Captions    = 5,
+  Defeated    = 6,
+  GameStart   = 7,
+}
+
+/* ============================================================
+ * 4. Packed Tick format
+ *  - [presenceMask, values[]]
+ * ============================================================ */
+
+export type PackedTickPayload = [
+  number,     // presence bitmask
+  unknown[]   // packed values
+];
+
+/* ============================================================
+ * 5. TickPayload → PackedTickPayload
+ * ============================================================ */
+
+export function packTickPayload(
+  tick: TickPayload
+): PackedTickPayload {
+  let mask = 0;
+  const values: unknown[] = [];
+
+  const push = (slot: TickSlot, value: unknown) => {
+    mask |= (1 << slot);
+    values.push(value);
+  };
+
+  if (tick.playerNo)     push(TickSlot.PlayerNo, tick.playerNo);
+  if (tick.initPlayers)  push(TickSlot.InitPlayers, tick.initPlayers);
+  if (tick.roomPlayers)  push(TickSlot.RoomPlayers, tick.roomPlayers);
+  if (tick.armies)       push(TickSlot.Armies, tick.armies);
+  if (tick.actions)      push(TickSlot.Actions, tick.actions);
+  if (tick.captions)     push(TickSlot.Captions, tick.captions);
+  if (tick.defeated)     push(TickSlot.Defeated, tick.defeated);
+  if (tick.gameStart)    push(TickSlot.GameStart, true);
+
+  return [mask, values];
+}
+
+/* ============================================================
+ * 6. PackedTickPayload → TickPayload
+ * ============================================================ */
+
+export function unpackTickPayload(
+  packed: PackedTickPayload
+): TickPayload {
+  const [mask, values] = packed;
+
+  const tick: TickPayload = {};
+  let index = 0;
+
+  const read = <T>(slot: TickSlot): T | undefined => {
+    if ((mask & (1 << slot)) !== 0) {
+      return values[index++] as T;
+    }
+    return undefined;
+  };
+
+  tick.playerNo    = read<PlayerNoPayload>(TickSlot.PlayerNo);
+  tick.initPlayers = read<InitPlayersPayload>(TickSlot.InitPlayers);
+  tick.roomPlayers = read<RoomPlayersPayload>(TickSlot.RoomPlayers);
+  tick.armies      = read<ArmiesPayload>(TickSlot.Armies);
+  tick.actions     = read<TickActionsPayload>(TickSlot.Actions);
+  tick.captions    = read<PlayerCaptionPayload>(TickSlot.Captions);
+  tick.defeated    = read<DefeatedPayload>(TickSlot.Defeated);
+  tick.gameStart   = read<boolean>(TickSlot.GameStart);
+
+  return tick;
+}
+
+/* ============================================================
+ * 7. Server Tick Payload
+ * ============================================================ */
+
+export type OptimizedServerTickPayload = {
   enterWorldOk?: {
     roomId: number;
     roomState: number;
   };
 
-  // tick-based simulation
-  tick?: TickPayload;
+  tick?: PackedTickPayload;
 
-  // world snapshot (non-tick / debug / sync)
   world?: {
     state: unknown;
   };
 
-  // errors / system messages (future-safe)
   error?: {
     code: string;
     message: string;
   };
 };
 
+/* ============================================================
+ * 8. Message Wrapper Type
+ * ============================================================ */
+
 export type ClientToServerTickMessage = {
   type: 'tick';
-  payload: TickPayload;
+  payload: PackedTickPayload;
 };
 
 export type ServerToClientTickMessage = {
   type: 'server';
-  payload: ServerTickPayload;
+  payload: OptimizedServerTickPayload;
 };
 
+export type ClientMessage =
+  | ClientToServerTickMessage
+  | EnterWorldClientMessage
+  | InitPlayerMessage;
 
+export type ServerMessage =
+  | ServerToClientTickMessage;

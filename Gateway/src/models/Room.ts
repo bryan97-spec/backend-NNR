@@ -5,7 +5,9 @@ import { WorldState } from '../world/WorldState';
 import type {
     ClientToServerTickMessage,
     EnterWorldClientMessage,
-    ServerToClientTickMessage
+    ServerToClientTickMessage,
+    ClientMessage,
+    ServerMessage
 } from '../types/wsMsgs';
 
 export type CreateRoomParams = {
@@ -129,14 +131,14 @@ export class Room {
         });
     }
 
-    broadcast(payload: ServerToClientTickMessage): void {
+    broadcast(payload: ServerMessage): void {
         const data = JSON.stringify(payload);
         for (const ws of this.sockets.values()) {
             ws.send(data);
         }
     }
 
-    private sendToUser(userId: string, payload: ServerToClientTickMessage): void {
+    private sendToUser(userId: string, payload: ServerMessage): void {
         const ws = this.sockets.get(userId);
         if (!ws) {
             return;
@@ -157,7 +159,7 @@ export class Room {
 
     private onClientMessage(userId: string, raw: WebSocket.RawData): void {
         try {
-            const message = JSON.parse(raw.toString()) as ClientToServerTickMessage | EnterWorldClientMessage;
+            const message = JSON.parse(raw.toString()) as ClientMessage;
             if (typeof message !== 'object' || message === null) {
                 return;
             }
