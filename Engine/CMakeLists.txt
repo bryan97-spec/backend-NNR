@@ -10,7 +10,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(engine_server
     App/AsioEngineServer.cpp
-)
+ "App/SocketMessage.h")
 
 target_include_directories(engine_server PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/libs/asio-1.30.2/include
@@ -37,7 +37,7 @@ set(WORLD_LOGIC_SOURCES
     World.Native/src/Player.cpp
 )
 
-add_library(world_logic_core ${WORLD_LOGIC_SOURCES})
+add_library(world_logic_core ${WORLD_LOGIC_SOURCES} "App/SocketMessage.h")
 target_include_directories(world_logic_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/World.Native/src
 )

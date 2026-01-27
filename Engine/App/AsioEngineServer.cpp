@@ -11,6 +11,8 @@
 #include <vector>
 
 #include "WorldLogicCore.h"
+#include "SocketMessage.h"
+
 
 IpcServer::IpcServer(asio::io_context& io, uint16_t port)
     : _acceptor(io, { asio::ip::tcp::v4(), port })

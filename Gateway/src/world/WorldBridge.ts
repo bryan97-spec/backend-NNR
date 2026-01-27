@@ -1,7 +1,8 @@
 import { AppContext } from '../appContext';
 import { IpcClient } from '../ipc/IpcClient';
 import { WorldState } from './WorldState';
-import type { ServerToClientTickMessage, TickPayload } from '../types/wsMsgs';
+import type { PackedTickPayload, ServerToClientTickMessage } from '../types/wsMsgs';
+import { WorldMessages } from './WorldMessages';
 
 export class WorldBridge {
   private readonly ipc: IpcClient;
@@ -26,17 +27,19 @@ export class WorldBridge {
     });
   }
 
-  handlePlayerInput(userId: string, input: TickPayload): void {
-    void this.ipc.sendAsync({ type: 'input', userId, input });
+  handlePlayerInput(userId: string, input: PackedTickPayload): void {
+    void this.ipc.sendAsync({ type: WorldMessages.TICK_INPUT, userId, input });
   }
 
   enterWorld(userId: string): void {
-    void this.ipc.sendAsync({ type: 'enter_world', userId });
+    void this.ipc.sendAsync({ type: WorldMessages.ENTER_WORLD, userId });
   }
 
-  getWorldState(): WorldState {
-
-    return WorldState.Lobby;
+  async getWorldState(): Promise<WorldState> {
+    var res = await this.ipc.sendAsync({
+      type: WorldMessages.GET_WORLD_STATE
+    });
+    return res.type;
   }
 
   restart(): void {

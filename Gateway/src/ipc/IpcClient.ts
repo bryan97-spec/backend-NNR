@@ -9,7 +9,7 @@ export type IpcClientOptions = {
 };
 
 export type PendingMessage = {
-  type: string;
+  type: number;
   requestId?: string;
   [key: string]: unknown;
 };
@@ -138,7 +138,7 @@ export class IpcClient extends EventEmitter {
       const message = JSON.parse(raw) as PendingMessage;
 
       if (message.type) {
-        this.emit(message.type, message);
+        this.emit(message.type.toString(), message);
       }
 
       this.emit('message', message);

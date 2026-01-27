@@ -122,7 +122,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
     if (roomInstance == undefined) {
       throw new Error("no instance in room manager")
     } else {
-      if (roomInstance.getWorldState() == WorldState.Lobby) {
+      if (await roomInstance.getWorldState() == WorldState.Lobby) {
         roomInstance.addPlayer(userName);
       } else {
         throw new Error("IPC connection issue, or world state is not lobby")

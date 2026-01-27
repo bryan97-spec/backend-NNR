@@ -122,8 +122,8 @@ export class Room {
     attachSocket(userId: string, ws: WebSocket): void {
         this.sockets.set(userId, ws);
 
-        ws.on('message', (raw) => {
-            this.onClientMessage(userId, raw);
+        ws.on('message', async (raw) => {
+            await this.onClientMessage(userId, raw);
         });
 
         ws.on('close', () => {
@@ -153,11 +153,11 @@ export class Room {
         await this.world.restart();
     }
 
-    getWorldState(): WorldState {
-        return this.world.getWorldState();
+    async getWorldState(): Promise<WorldState> {
+        return await this.world.getWorldState();
     }
 
-    private onClientMessage(userId: string, raw: WebSocket.RawData): void {
+    private async onClientMessage(userId: string, raw: WebSocket.RawData): Promise<void> {
         try {
             const message = JSON.parse(raw.toString()) as ClientMessage;
             if (typeof message !== 'object' || message === null) {
@@ -166,7 +166,7 @@ export class Room {
 
             const type = 'type' in message ? (message as { type?: unknown }).type : undefined;
             if (type === 'enter_world') {
-                this.handleEnterWorld(userId);
+                await this.handleEnterWorld(userId);
                 return;
             }
 
@@ -182,8 +182,8 @@ export class Room {
         }
     }
 
-    private handleEnterWorld(userId: string): void {
-        const worldState = this.getWorldState();
+    private async handleEnterWorld(userId: string): Promise<void> {
+        const worldState = await this.getWorldState();
 
         if (!this.players.has(userId)) {
             if (worldState !== WorldState.Lobby) {
