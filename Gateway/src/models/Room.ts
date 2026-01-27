@@ -2,7 +2,11 @@ import { RoomEntity, RoomState } from "./database";
 import type WebSocket from 'ws';
 import { WorldBridge } from '../world/WorldBridge';
 import { WorldState } from '../world/WorldState';
-import type { ClientToServerTickMessage, ServerToClientTickMessage } from '../types/wsMsgs';
+import type {
+    ClientToServerTickMessage,
+    EnterWorldClientMessage,
+    ServerToClientTickMessage
+} from '../types/wsMsgs';
 
 export type CreateRoomParams = {
     name: string;
@@ -153,7 +157,7 @@ export class Room {
 
     private onClientMessage(userId: string, raw: WebSocket.RawData): void {
         try {
-            const message = JSON.parse(raw.toString()) as ClientToServerTickMessage;
+            const message = JSON.parse(raw.toString()) as ClientToServerTickMessage | EnterWorldClientMessage;
             if (typeof message !== 'object' || message === null) {
                 return;
             }
@@ -168,7 +172,9 @@ export class Room {
                 return;
             }
 
-            this.world.handlePlayerInput(userId, message);
+            if (type === 'tick' && 'payload' in message) {
+                this.world.handlePlayerInput(userId, message.payload);
+            }
         } catch {
             // ignore invalid payloads
         }
@@ -180,9 +186,13 @@ export class Room {
         if (!this.players.has(userId)) {
             if (worldState !== WorldState.Lobby) {
                 this.sendToUser(userId, {
-                    type: 'enter_world_ok',
-                    roomId: this.id,
-                    roomState: this.mapWorldState(worldState)
+                    type: 'server',
+                    payload: {
+                        enterWorldOk: {
+                            roomId: this.id,
+                            roomState: this.mapWorldState(worldState)
+                        }
+                    }
                 });
                 return;
             }
@@ -192,9 +202,13 @@ export class Room {
         }
 
         this.sendToUser(userId, {
-            type: 'enter_world_ok',
-            roomId: this.id,
-            roomState: this.mapWorldState(worldState)
+            type: 'server',
+            payload: {
+                enterWorldOk: {
+                    roomId: this.id,
+                    roomState: this.mapWorldState(worldState)
+                }
+            }
         });
     }
 
