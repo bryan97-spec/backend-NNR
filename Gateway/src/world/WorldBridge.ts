@@ -36,10 +36,12 @@ export class WorldBridge {
   }
 
   async getWorldState(): Promise<WorldState> {
-    var res = await this.ipc.sendAsync({
+    const res = await this.ipc.sendAsync({
       type: WorldMessages.GET_WORLD_STATE
     });
-    return res.type;
+    return typeof res === 'object' && res !== null && 'state' in res
+      ? (res as { state: WorldState }).state
+      : WorldState.Invalid;
   }
 
   restart(): void {
