@@ -28,7 +28,7 @@ export class RoomManager {
    */
   async forceStartAllRooms(): Promise<Room[]> {
     const rooms = await Room.getAllRooms();
-    rooms.map(room => this.rooms.set(room.id, room));
+    rooms.map(room => this.rooms.set(room.id(), room));
     return rooms;
   }
 

@@ -5,7 +5,6 @@ export enum WorldMessages {
     START_WORLD = 3,
     STOP_WORLD = 4,
     INIT_PLAYERS = 5,
-    GET_GAME_STATE = 6,
     GET_NEIGHBOURS = 7,
     GET_OWNER = 8,
     CONSUME_BOUNDARY_PLAYER_ACTIONS = 9,

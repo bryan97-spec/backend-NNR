@@ -122,7 +122,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       throw new Error("no instance in room manager")
     } else {
       if (await roomInstance.getWorldState() == WorldState.Lobby) {
-        await roomInstance.addPlayer(userName);
+        // await roomInstance.addPlayer(userName);
         await userModel.joinRoom(roomId);
 
       } else {
@@ -161,6 +161,7 @@ const leaveRoom = async (req: Request, res: Response): Promise<Response> => {
     if (deletedCount === 0) {
       return res.status(404).json({ message: 'User not in room' });
     }
+    
     AppContext.roomManager.get(roomId)?.removePlayer(userName);
 
     return res.status(200).json({

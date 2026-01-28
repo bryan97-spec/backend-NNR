@@ -1,7 +1,7 @@
 import { AppContext } from '../appContext';
 import { IpcClient } from '../ipc/IpcClient';
 import { WorldState } from './WorldState';
-import type { PackedTickPayload, ServerToClientTickMessage } from '../ws/WsMessage';
+import { WsMessageTypes, type ClientMessage, type ServerMessage } from '../ws/WsMessage';
 import { WorldMessages } from './WorldMessages';
 
 export type Player = {
@@ -30,27 +30,27 @@ export class WorldBridge {
 
   constructor(private readonly roomId: number) {
     this.ipc = new IpcClient({ roomId });
-    this.ipc.on('tick', (message) => {
-      const state = typeof message === 'object' && message !== null && 'state' in message
-        ? (message as { state: unknown }).state
-        : message;
-      const payload: ServerToClientTickMessage = {
-        type: 'server',
-        payload: {
-          world: {
-            state,
-          },
-        },
-      };
-      AppContext.roomManager
-        .get(this.roomId)
-        ?.broadcast(payload);
-    });
+    // this.ipc.on('tick', (message) => {
+    //   const state = typeof message === 'object' && message !== null && 'state' in message
+    //     ? (message as { state: unknown }).state
+    //     : message;
+    //   const payload: ServerMessage = {
+    //     type: WsMessageTypes.,
+    //     payload: {
+    //       world: {
+    //         state,
+    //       },
+    //     },
+    //   };
+    //   AppContext.roomManager
+    //     .get(this.roomId)
+    //     ?.broadcast(payload);
+    // });
   }
 
-  handlePlayerInput(userId: string, input: PackedTickPayload): void {
-    void this.ipc.sendAsync({ type: WorldMessages.TICK_INPUT, userId, input });
-  }
+  // handlePlayerInput(userId: string, input: PackedTickPayload): void {
+  //   void this.ipc.sendAsync({ type: WorldMessages.TICK_INPUT, userId, input });
+  // }
 
   enterWorld(userId: string): void {
     void this.ipc.sendAsync({ type: WorldMessages.ENTER_WORLD, userId });
@@ -71,38 +71,35 @@ export class WorldBridge {
   }
 
   async stopWorld(): Promise<boolean> {
-    const res = await this.ipc.sendAsync({
-      type: WorldMessages.STOP_WORLD
-    });
-    return typeof res === 'object' && res !== null && 'ok' in res
-      ? Boolean((res as { ok: unknown }).ok)
-      156 x 13
-      Do you want to install the recommended 'C/C++ Extension Pack' extension from Microsoft for the C++ language?
-      : false;
+    // const res = await this.ipc.sendAsync({
+    //   type: WorldMessages.STOP_WORLD
+    // });
+    // return typeof res === 'object' && res !== null && 'ok' in res
+    //   ? Boolean((res as { ok: unknown }).ok)
+    //   156 x 13
+    //   Do you want to install the recommended 'C/C++ Extension Pack' extension from Microsoft for the C++ language?
+    //   : false;
+
+    return true;
   }
 
   async initPlayers(players: Player[]): Promise<{ ok: boolean; count: number }> {
-    const res = await this.ipc.sendAsync({
-      type: WorldMessages.INIT_PLAYERS,
-      players
-    });
-    if (typeof res !== 'object' || res === null) {
-      return { ok: false, count: 0 };
-    }
-    const count =
-      'count' in res && typeof (res as { count: unknown }).count === 'number'
-        ? (res as { count: number }).count
-        : 0;
-    const ok =
-      'ok' in res ? Boolean((res as { ok: unknown }).ok) : false;
-    return { ok, count };
-  }
+    // const res = await this.ipc.sendAsync({
+    //   type: WorldMessages.INIT_PLAYERS,
+    //   players
+    // });
+    // if (typeof res !== 'object' || res === null) {
+    //   return { ok: false, count: 0 };
+    // }
+    // const count =
+    //   'count' in res && typeof (res as { count: unknown }).count === 'number'
+    //     ? (res as { count: number }).count
+    //     : 0;
+    // const ok =
+    //   'ok' in res ? Boolean((res as { ok: unknown }).ok) : false;
+    // return { ok, count };
 
-  async getGameState(): Promise<WorldState> {
-    const res = await this.ipc.sendAsync({
-      type: WorldMessages.GET_GAME_STATE
-    });
-    return readWorldState(res);
+    return {ok: true, count: 1}
   }
 
   async getNeighbours(playerNo: number): Promise<number[]> {
@@ -114,15 +111,17 @@ export class WorldBridge {
   }
 
   async getOwner(x: number, y: number): Promise<number | null> {
-    const res = await this.ipc.sendAsync({
-      type: WorldMessages.GET_OWNER,
-      x,
-      y
-    });
-    if (typeof res !== 'object' || res === null) return null;
-    return 'owner' in res && typeof (res as { owner: unknown }).owner === 'number'
-      ? (res as { owner: number }).owner
-      : null;
+    // const res = await this.ipc.sendAsync({
+    //   type: WorldMessages.GET_OWNER,
+    //   x,
+    //   y
+    // });
+    // if (typeof res !== 'object' || res === null) return null;
+    // return 'owner' in res && typeof (res as { owner: unknown }).owner === 'number'
+    //   ? (res as { owner: number }).owner
+    //   : null;
+
+    return;
   }
 
   async consumeBoundaryPlayerActions(): Promise<PlayerAction[]> {
@@ -134,21 +133,21 @@ export class WorldBridge {
   }
 
   async addActions(actions: PlayerAction[]): Promise<{ ok: boolean; count: number }> {
-    const payloadActions = actions.map(serializePlayerAction);
-    const res = await this.ipc.sendAsync({
-      type: WorldMessages.ADD_ACTIONS,
-      actions: payloadActions
-    });
-    if (typeof res !== 'object' || res === null) {
-      return { ok: false, count: 0 };
-    }
-    const count =
-      'count' in res && typeof (res as { count: unknown }).count === 'number'
-        ? (res as { count: number }).count
-        : 0;
-    const ok =
-      'ok' in res ? Boolean((res as { ok: unknown }).ok) : false;
-    return { ok, count };
+    // const payloadActions = actions.map(serializePlayerAction);
+    // const res = await this.ipc.sendAsync({
+    //   type: WorldMessages.ADD_ACTIONS,
+    //   actions: payloadActions
+    // });
+    // if (typeof res !== 'object' || res === null) {
+    //   return { ok: false, count: 0 };
+    // }
+    // const count =
+    //   'count' in res && typeof (res as { count: unknown }).count === 'number'
+    //     ? (res as { count: number }).count
+    //     : 0;
+    // const ok =
+    //   'ok' in res ? Boolean((res as { ok: unknown }).ok) : false;
+    return { ok: true, count: 1 };
   }
 
   async getLabelPosSnapshotCopy(): Promise<LabelPos[]> {
@@ -190,8 +189,8 @@ export class WorldBridge {
     return extractNumberArray(res, 'world');
   }
 
-  restart(): void {
-    void this.ipc.restartAsync();
+  async restart(): Promise<void> {
+    await this.ipc.restartAsync();
   }
 }
 

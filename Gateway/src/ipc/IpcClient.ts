@@ -4,7 +4,7 @@ import net from 'net';
 import path from 'path';
 import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
 
-const TIMEOUT_MS = 3000;
+const TIMEOUT_MS = 5000;
 export type IpcClientOptions = {
   roomId: number;
 };

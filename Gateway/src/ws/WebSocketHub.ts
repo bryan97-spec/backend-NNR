@@ -55,7 +55,7 @@ export class WebSocketHub {
       };
 
       // Attach socket to room
-      room.attachSocket(user.userName, socket);
+      room.addPlayer(user.userName, socket);
 
       // Handle incoming messages
       socket.on('message', (data) => {
@@ -91,23 +91,23 @@ export class WebSocketHub {
       case WsMessageTypes.ACTION: {
         const m = msg as ClientActionMessage;
 
-        room.handleAction({
-          fromUser: ws.session.user_name,
-          actionType: m.actionType,
-          toPlayer: m.toPlayer,
-          amount: m.amount
-        });
+        // room.handleAction({
+        //   fromUser: ws.session.user_name,
+        //   actionType: m.actionType,
+        //   toPlayer: m.toPlayer,
+        //   amount: m.amount
+        // });
         break;
       }
 
       case WsMessageTypes.INIT_PLAYER: {
         const m = msg as ClientInitPlayerMessage;
 
-        room.initPlayer(
-          ws.session.user_name,
-          m.initX,
-          m.initY
-        );
+        // room.initPlayer(
+        //   ws.session.user_name,
+        //   m.initX,
+        //   m.initY
+        // );
         break;
       }
 
