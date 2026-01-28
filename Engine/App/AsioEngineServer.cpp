@@ -547,8 +547,7 @@ int main(int argc, char* argv[])
         /* attack_repeat */ 1
     );
 
-    world.InitPlayers({});
-    world.StartWorld();
+    world.InitPlayers({});   // this sets world state as "InitPlayers"
 
     asio::io_context io_context;
     auto work_guard = asio::make_work_guard(io_context);

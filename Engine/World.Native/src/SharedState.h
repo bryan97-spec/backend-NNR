@@ -16,9 +16,9 @@
 enum class GameState : uint8_t
 {
     Invalid = 0,
-    Initializing,
-    Lobby,
-    Starting,
+    InitializingSharedState,
+    InitPlayers,
+    InitializingWorldLogicCore,
     Running,
     Paused,
     Ending,
@@ -84,7 +84,7 @@ private:
     void _incrementTick(AllowInTickThread);
 
 private:
-    std::atomic<GameState> _game_state{ GameState::Initializing };
+    std::atomic<GameState> _game_state{ GameState::InitializingSharedState };
     std::atomic<int> _tick_counter{ 0 };
 
     std::shared_ptr<const WorldData> _world_ptr{ std::make_shared<WorldData>() };

@@ -21,7 +21,7 @@ WorldLogicCore::WorldLogicCore(int w, int h, int max_player_count, int initial_a
 {
     world_data_vector.resize(w * h, BACKGROUND_PLAYER);
     action_manager.Clear();
-    shared_state.SetGameState(GameState::Starting);
+    shared_state.SetGameState(GameState::InitializingWorldLogicCore);
     _initialized = true;
 }
 
@@ -72,7 +72,7 @@ void WorldLogicCore::Initialize(
 
     // State & actions
     action_manager.Clear();
-    shared_state.SetGameState(GameState::Starting);
+    shared_state.SetGameState(GameState::InitializingWorldLogicCore);
 
     // Threads (LAST — after state is valid)
     _tick_thread = std::make_unique<TickThread>(*this, TICK_MILLISECONDS);
@@ -117,7 +117,7 @@ void WorldLogicCore::AddBoundaryActions(std::vector<PlayerAction> actions) {
 
 void WorldLogicCore::InitPlayers(const std::vector<Player>& players) 
 {
-    shared_state.SetGameState(GameState::Lobby);
+    shared_state.SetGameState(GameState::InitPlayers);
     _players = players;
 }
 
