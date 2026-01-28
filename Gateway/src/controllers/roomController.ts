@@ -97,7 +97,6 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(404).json({ message: 'User not found' });
     }
     const userModel = new User(user);
-    await userModel.joinRoom(roomId); // correct
 
     const existing = await RoomUserEntity.findOne({
       where: {
@@ -123,7 +122,9 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       throw new Error("no instance in room manager")
     } else {
       if (await roomInstance.getWorldState() == WorldState.Lobby) {
-        roomInstance.addPlayer(userName);
+        await roomInstance.addPlayer(userName);
+        await userModel.joinRoom(roomId);
+
       } else {
         throw new Error("IPC connection issue, or world state is not lobby")
       }

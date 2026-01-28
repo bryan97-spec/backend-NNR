@@ -19,9 +19,9 @@ wss.on('connection', async (ws, request) => {
 const startServer = async (): Promise<void> => {
   try {
     await sequelize.authenticate();
-    const shouldAlter = process.env.SEQUELIZE_SYNC_ALTER === 'true';
-    const shouldForce = process.env.SEQUELIZE_SYNC_FORCE === 'true';
-    await sequelize.sync({ alter: shouldAlter, force: shouldForce });
+    // const shouldAlter = process.env.SEQUELIZE_SYNC_ALTER === 'true';
+    // const shouldForce = process.env.SEQUELIZE_SYNC_FORCE === 'true';
+    // await sequelize.sync({ alter: shouldAlter, force: shouldForce });
 
     const rooms = await AppContext.roomManager.forceStartAllRooms();
     rooms.map(async room => {

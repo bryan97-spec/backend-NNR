@@ -1,7 +1,7 @@
 import { AppContext } from '../appContext';
 import { IpcClient } from '../ipc/IpcClient';
 import { WorldState } from './WorldState';
-import type { PackedTickPayload, ServerToClientTickMessage } from '../types/wsMsgs';
+import type { PackedTickPayload, ServerToClientTickMessage } from '../ws/WsMessage';
 import { WorldMessages } from './WorldMessages';
 
 export class WorldBridge {

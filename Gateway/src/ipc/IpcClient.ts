@@ -4,6 +4,7 @@ import net from 'net';
 import path from 'path';
 import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
 
+const TIMEOUT_MS = 3000;
 export type IpcClientOptions = {
   roomId: number;
 };
@@ -100,7 +101,7 @@ export class IpcClient extends EventEmitter {
    */
   async sendAsync<T extends PendingMessage>(
     payload: PendingMessage,
-    timeoutMs = 2000
+    timeoutMs = TIMEOUT_MS
   ): Promise<T | null> {
     if (!this.socket || this.socket.destroyed) {
       return null;

@@ -1,9 +1,20 @@
+export enum MessageTypes {
+  RESPONSE_OK = 200,
+  RESPONSE_FAIL = 400,
+
+  ENTER_WORLD = 11,
+  INIT_PLAYER = 12,
+  CLIENT_TICK = 13,
+  SERVER_TICK = 14
+}
+
+
 /* ============================================================
  * 1. Main Messages
  * ============================================================ */
 
 export type EnterWorldClientMessage = {
-  type: 'enter_world';
+  type: MessageTypes.ENTER_WORLD;
 };
 
 export type InitPlayerMessage = {
@@ -167,11 +178,6 @@ export function unpackTickPayload(
  * ============================================================ */
 
 export type OptimizedServerTickPayload = {
-  enterWorldOk?: {
-    roomId: number;
-    roomState: number;
-  };
-
   tick?: PackedTickPayload;
 
   world?: {

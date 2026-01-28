@@ -8,7 +8,7 @@ import type {
     ServerToClientTickMessage,
     ClientMessage,
     ServerMessage
-} from '../types/wsMsgs';
+} from '../ws/WsMessage';
 
 export type CreateRoomParams = {
     name: string;
