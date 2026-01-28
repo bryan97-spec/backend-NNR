@@ -27,11 +27,11 @@ export type Player = {
 };
 
 export type PlayerCaption = {
-  PlayerName: string;
-  ArmySize: number;
-  Size: number;
-  X: number;
-  Y: number;
+  playerName: string;
+  armySize: number;
+  size: number;
+  x: number;
+  y: number;
 };
 
 /* ============================================================
@@ -81,9 +81,10 @@ export type ServerInitPlayersMessage = {
  */
 export type ServerTickMessage = {
   type: WsMessageTypes.TICK;
+  tickId: number;
   actions: unknown[];        // action vectors
-  Armies: number[];          // armies per playerNo
-  Captions: PlayerCaption[];
+  armies: number[];          // armies per playerNo
+  captions: PlayerCaption[];
   defeated: number[];        // defeated playerNos (this tick)
 };
 
