@@ -5,6 +5,9 @@ import type { WsSessionPayload } from '../auth/SessionManager';
 import { User } from '../models/User';
 import { UserEntity } from '../models/database';
 import { WsCloseCode } from './WsCloseCode';
+import { WsMessageTypes, ClientMessage,
+  ClientActionMessage,
+  ClientInitPlayerMessage } from './WsMessage';
 
 type WebSocketWithSession = WebSocket & {
   session?: WsSessionPayload;
@@ -19,10 +22,8 @@ export class WebSocketHub {
     }
 
     try {
-      // Verify token
       const session = AppContext.sessionManager.verifyWsToken(token);
 
-      // Load user entity
       const userEntity = await UserEntity.findOne({
         where: { user_name: session.user_name }
       });
@@ -32,7 +33,6 @@ export class WebSocketHub {
         return;
       }
 
-      // Create domain model & load room
       const user = new User(userEntity);
       await user.loadRoom();
 
@@ -41,23 +41,79 @@ export class WebSocketHub {
         return;
       }
 
-      // Resolve room
       const room = AppContext.roomManager.get(user.roomId);
       if (!room) {
         ws.close(WsCloseCode.POLICY_VIOLATION, 'Room not found');
         return;
       }
 
-      // Attach session to socket
-      (ws as WebSocketWithSession).session = {
+      // Attach session
+      const socket = ws as WebSocketWithSession;
+      socket.session = {
         user_name: user.userName,
         roomId: user.roomId
       };
 
       // Attach socket to room
-      room.attachSocket(user.userName, ws);
-    } catch (error) {
+      room.attachSocket(user.userName, socket);
+
+      // Handle incoming messages
+      socket.on('message', (data) => {
+        this.handleClientMessage(socket, data.toString());
+      });
+
+    } catch {
       ws.close(WsCloseCode.POLICY_VIOLATION, 'Invalid token');
+    }
+  }
+
+  /* ============================================================
+   * Message handling
+   * ============================================================ */
+
+  private handleClientMessage(
+    ws: WebSocketWithSession,
+    raw: string
+  ): void {
+    if (!ws.session) return;
+
+    let msg: ClientMessage;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+
+    const room = AppContext.roomManager.get(ws.session.roomId);
+    if (!room) return;
+
+    switch (msg.type) {
+      case WsMessageTypes.ACTION: {
+        const m = msg as ClientActionMessage;
+
+        room.handleAction({
+          fromUser: ws.session.user_name,
+          actionType: m.actionType,
+          toPlayer: m.toPlayer,
+          amount: m.amount
+        });
+        break;
+      }
+
+      case WsMessageTypes.INIT_PLAYER: {
+        const m = msg as ClientInitPlayerMessage;
+
+        room.initPlayer(
+          ws.session.user_name,
+          m.initX,
+          m.initY
+        );
+        break;
+      }
+
+      default:
+        // Unknown / unsupported message
+        break;
     }
   }
 
