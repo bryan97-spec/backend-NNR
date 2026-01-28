@@ -1,67 +1,93 @@
+/* ============================================================
+ * WebSocket Message Types
+ * ============================================================ */
+
 export enum WsMessageTypes {
+  /* ----------------------------
+   * SERVER -> CLIENT (100–199)
+   * ---------------------------- */
+  ROOM_PLAYERS = 100,
+  INIT_PLAYERS = 101,
+  TICK = 102,
 
-  // SERVER => CLIENT
-  SERVER_RESPONSE_OK = 100,
-  SERVER_RESPONSE_FAIL = 199,
-
-  START_WORLD = 101,
-  SERVER_TICK = 102,
-
-
-  // CLIENT => SERVER
-  CLIENT_RESPONSE_OK = 200,
-  CLIENT_RESPONSE_FAIL = 299,
-
-  ENTER_WORLD = 201,
-  INIT_PLAYER = 202,
-  CLIENT_TICK = 203,
-
-
+  /* ----------------------------
+   * CLIENT -> SERVER (200–299)
+   * ---------------------------- */
+  ACTION = 200,
+  INIT_PLAYER = 201,
 }
 
-export type ClientEnterWorldMessage = {
-  type: WsMessageTypes.ENTER_WORLD;
+/* ============================================================
+ * Shared Models
+ * ============================================================ */
+
+export type Player = {
+  playerNo: number;
+  displayName: string;
 };
 
-export type ClientLobbyMessage = {
-  type: WsMessageTypes.INIT_PLAYER;
-  x: number;
-  y: number;
+export type PlayerCaption = {
+  PlayerName: string;
+  ArmySize: number;
+  Size: number;
+  X: number;
+  Y: number;
 };
 
-export type ClientToServerTickMessage = {
-  type: WsMessageTypes.CLIENT_TICK;
-  actionType: 1 | 2 | 3;
+/* ============================================================
+ * CLIENT -> SERVER
+ * ============================================================ */
+
+export type ClientActionMessage = {
+  type: WsMessageTypes.ACTION;
+  actionType: 1 | 2 | 3; // 1: attack, 2: send, 3: other
   toPlayer: number;
-  amountPercent: number;  // must check < 100
+  amount: number; // double
 };
 
-export type StartWorldMessage = {
-  type: WsMessageTypes.START_WORLD;
-
-}
-
-export const Check_Amount_Percent = (msg: ClientToServerTickMessage) => {
-  if( msg.amountPercent >= 100) {
-    return 100;
-  }
-  return msg.amountPercent;
-}
-
-
-export type ServerToClientTickMessage = {
-  type: WsMessageTypes.SERVER_TICK;
-}
+export type ClientInitPlayerMessage = {
+  type: WsMessageTypes.INIT_PLAYER;
+  initX: number;
+  initY: number;
+};
 
 export type ClientMessage =
-  | ClientToServerTickMessage
-  | ClientEnterWorldMessage
-  | ClientLobbyMessage;
+  | ClientActionMessage
+  | ClientInitPlayerMessage;
+
+/* ============================================================
+ * SERVER -> CLIENT
+ * ============================================================ */
+
+/**
+ * All players in the room
+ */
+export type ServerRoomPlayersMessage = {
+  type: WsMessageTypes.ROOM_PLAYERS;
+  roomPlayers: Player[];
+  gamePlayers: Player[];
+};
+
+/**
+ * Init players
+ */
+export type ServerInitPlayersMessage = {
+  type: WsMessageTypes.INIT_PLAYERS;
+  gamePlayers: Player[];
+};
+
+/**
+ * Tick (authoritative world update)
+ */
+export type ServerTickMessage = {
+  type: WsMessageTypes.TICK;
+  actions: unknown[];        // action vectors
+  Armies: number[];          // armies per playerNo
+  Captions: PlayerCaption[];
+  defeated: number[];        // defeated playerNos (this tick)
+};
 
 export type ServerMessage =
-  | StartWorldMessage
-  | ServerToClientTickMessage;
-
-
-
-
+  | ServerRoomPlayersMessage
+  | ServerInitPlayersMessage
+  | ServerTickMessage;

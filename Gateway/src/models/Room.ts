@@ -2,12 +2,13 @@ import { RoomEntity, RoomState } from "./database";
 import type WebSocket from 'ws';
 import { WorldBridge } from '../world/WorldBridge';
 import { WorldState } from '../world/WorldState';
-import type {
-    ClientToServerTickMessage,
-    EnterWorldClientMessage,
-    ServerToClientTickMessage,
-    ClientMessage,
-    ServerMessage
+import {
+    type ClientToServerTickMessage,
+    type EnterWorldClientMessage,
+    type ServerToClientTickMessage,
+    type ClientMessage,
+    type ServerMessage,
+    WsMessageTypes
 } from '../ws/WsMessage';
 
 export type CreateRoomParams = {
@@ -165,8 +166,8 @@ export class Room {
             }
 
             const type = 'type' in message ? (message as { type?: unknown }).type : undefined;
-            if (type === 'enter_world') {
-                await this.handleEnterWorld(userId);
+            if (type === WsMessageTypes.CHECK_WORLD) {
+                await this.handleCheckWorld(userId);
                 return;
             }
 
@@ -182,13 +183,13 @@ export class Room {
         }
     }
 
-    private async handleEnterWorld(userId: string): Promise<void> {
+    private async handleCheckWorld(userId: string): Promise<void> {
         const worldState = await this.getWorldState();
 
         if (!this.players.has(userId)) {
             if (worldState !== WorldState.Lobby) {
                 this.sendToUser(userId, {
-                    type: 'server',
+                    type: WsMessageTypes.SERVER_RESPONSE_OK,
                     payload: {
                         enterWorldOk: {
                             roomId: this.id,

@@ -211,3 +211,113 @@ export type ClientMessage =
 
 export type ServerMessage =
   | ServerToClientTickMessage;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+export enum WsMessageTypes {
+
+  // SERVER => CLIENT
+  SERVER_RESPONSE_OK = 100,
+  SERVER_RESPONSE_FAIL = 199,
+
+  START_WORLD = 101,
+  SERVER_lOBBY_PLAYERS = 102,
+  SERVER_TICK = 103,
+
+  SERVER_END_WORLD = 104,
+
+  // CLIENT => SERVER
+  CLIENT_RESPONSE_OK = 200,
+  CLIENT_RESPONSE_FAIL = 299,
+
+  CHECK_WORLD = 201,
+  INIT_PLAYER = 202,
+  CLIENT_TICK = 203,
+
+
+}
+
+export type ServerReponseOk = {
+  type: WsMessageTypes.SERVER_RESPONSE_OK;
+}
+
+export type ServerReponseFail = {
+  type: WsMessageTypes.SERVER_RESPONSE_FAIL;
+  requestId: string;
+}
+
+export type PlayerPosition = {
+  x: number;
+  y: number;
+}
+
+// outside of the tick
+export type ClientCheckWorldMessage = {
+  type: WsMessageTypes.CHECK_WORLD;
+};
+
+export type ClientInitPlayerMessage = {
+  type: WsMessageTypes.INIT_PLAYER;
+  payload: PlayerPosition;
+};
+
+export type ClientToServerTickMessage = {
+  type: WsMessageTypes.CLIENT_TICK;
+  actionType: 1 | 2 | 3;
+  toPlayer: number;
+  amountPercent: number;  // must check < 100
+};
+
+export type ServerStartWorldMessage = {
+  type: WsMessageTypes.START_WORLD;
+
+}
+
+
+export type ServerEndWorldMessage = {
+  type: WsMessageTypes.SERVER_END_WORLD;
+
+}
+
+export type ServerLobbyPlayersMessage = {
+  type: WsMessageTypes.SERVER_lOBBY_PLAYERS;
+  payload: PlayerPosition[];
+}
+
+export const Check_Amount_Percent = (msg: ClientToServerTickMessage) => {
+  if( msg.amountPercent >= 100) {
+    return 100;
+  }
+  return msg.amountPercent;
+}
+
+
+export type ServerToClientTickMessage = {
+  type: WsMessageTypes.SERVER_TICK;
+}
+
+export type ClientMessage =
+  | ClientToServerTickMessage
+  | ClientCheckWorldMessage
+  | ClientInitPlayerMessage;
+
+export type ServerMessage =
+  | ServerStartWorldMessage
+  | ServerToClientTickMessage
+  | ServerEndWorldMessage;
+
+
+
