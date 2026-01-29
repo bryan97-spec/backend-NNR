@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3 uid="uid://cmw2a2nic1l22"]
+
+[ext_resource type="Script" uid="uid://8k7omux51aew" path="res://scripts/modules/ui/RoomItem.gd" id="1_viyte"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_viyte"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.360333, 0.2415612, 0.12317637, 1)
+border_blend = true
+corner_radius_top_left = 5
+
+[node name="RoomItem" type="PanelContainer"]
+offset_right = 150.0
+offset_bottom = 150.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_viyte")
+script = ExtResource("1_viyte")
+
+[node name="TextureButton" type="TextureButton" parent="."]
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1

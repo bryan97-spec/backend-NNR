@@ -16,6 +16,13 @@ var toolbar: ControlPanel = null
 var layer: CanvasLayer
 var message_panel: MessagePanel
 
+var room_id: int
+
+func set_room_id(id: int) -> void:
+	room_id = id
+	if lobby != null:
+		lobby.set_room_id(id)
+	
 func setup():
 	layer = CanvasLayer.new()
 	add_child(layer)

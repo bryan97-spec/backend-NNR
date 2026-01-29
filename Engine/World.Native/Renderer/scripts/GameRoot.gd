@@ -2,7 +2,6 @@ extends Node
 class_name GameRoot
 
 signal websocket_connected()
-signal enter_room_ok(room_state: int)
 signal game_step(step: int)
 signal game_out()
 signal auth_failed(reason: String)
@@ -22,18 +21,23 @@ var world_renderer: WorldRenderer
 var input_svc: InputService
 var ui: ComponentManager
 var render_svc: RenderService
+var player_registry: PlayerRegistry
 
-var player_no: int = -1
+var room_id: int = -1
 var player_count: int = 150
-var to_player: int = -1
+#var to_player: int = -1
 var current_room_id: int = -1
-var my_army: int = 0
+
 
 @onready var caption_layer: CaptionLayer = $"../CaptionLayer"
 @onready var camera: Camera2D = $"../Camera2D"
 @onready var action_popup := $"../ActionPopup"
 @onready var background: Sprite2D = $"../Background"
 
+
+func set_room_id(id: int) -> void:
+	room_id = id
+	ui.set_room_id(id)
 
 # -----------------------------------------------------------------------------
 # Lifecycle
@@ -91,6 +95,10 @@ func _init_services() -> void:
 
 	render_svc = RenderService.new()
 	add_child(render_svc)
+	
+	player_registry = PlayerRegistry.new()
+	add_child(player_registry)
+
 
 
 func _init_world() -> void:
@@ -179,9 +187,14 @@ func _on_ws_closed(code: int, reason: String) -> void:
 # UI callbacks
 # -----------------------------------------------------------------------------
 func _on_ready_pressed() -> void:
+	var token := _AuthState.token if _AuthState.load_token() else ""
+	if token.is_empty():
+		return
+	
 	if sm == null or not sm.is_lobby():
 		return
-	net.send_signal({"type": "enter_game"})
+	print("sending enter world signal")
+	net.send_signal({"type": "enter_world" })
 
 
 func _on_lobby_close_pressed() -> void:
@@ -190,98 +203,70 @@ func _on_lobby_close_pressed() -> void:
 
 
 func _on_game_out_clicked() -> void:
-	_request_leave_room("user_click")
+	#_request_leave_room("user_click")
+	pass
 
 
 # -----------------------------------------------------------------------------
 # Leave room
 # -----------------------------------------------------------------------------
-func _request_leave_room(why: String) -> void:
-	print("[GameRoot] out_room:", why)
-
-	if current_room_id < 0 or player_no < 0:
-		_leave_room_local("no_room")
-		game_out.emit()
-		return
-
-	set_process_input(false)
-	set_process_unhandled_input(false)
-
-	net.send_signal({
-		"type": "out_room",
-		"roomId": current_room_id,
-		"playerNo": player_no
-	})
-
-	_leave_room_local("leave_room:" + why)
-	game_out.emit()
-
-	set_process_input(true)
-	set_process_unhandled_input(true)
-
 
 func _leave_room_local(why: String) -> void:
 	print("[GameRoot] local leave:", why)
-	player_no = -1
 	current_room_id = -1
-	to_player = -1
-	my_army = 0
+	#to_player = -1
 
 
 # -----------------------------------------------------------------------------
 # Routes
 # -----------------------------------------------------------------------------
 func _register_routes() -> void:
-	signal_router.register("enter_room_ok", func(obj: Dictionary):
-		#player_no = int(obj.get("playerNo", -1))
-		current_room_id = int(obj.get("roomId", -1))
-		set_room_background(current_room_id)
-
-		var room_state := int(obj.get("roomState", -1))
-		enter_room_ok.emit(room_state)
-	)
-
-	signal_router.register("player_no", func(obj: Dictionary):
-		player_no = obj.get("playerNo", 0)
-		print("playerNo: ", player_no)
-	)
-	signal_router.register("game_start", func(obj: Dictionary):
-		game_step.emit(int(obj.get("step", 0)))
-	)
+	#signal_router.register("player_no", func(obj: Dictionary):
+		#player_no = obj.get("playerNo", 0)
+		#print("playerNo: ", player_no)
+	#)
+	#signal_router.register("game_start", func(obj: Dictionary):
+		#game_step.emit(int(obj.get("step", 0)))
+	#)
 	
-	signal_router.register("init_players", func(obj: Dictionary):
-		var gamePlayers: Array = obj.get("gamePlayers", [])
-		world_svc.set_players(gamePlayers)
-	)
-
-	signal_router.register("room_state", func(obj: Dictionary):
+	signal_router.register("room_players", func(obj: Dictionary):
 		var room_list: Array = obj.get("roomPlayers", [])
 		var game_list: Array = obj.get("gamePlayers", [])
+		player_registry.set_players(game_list)
 		ui.update_lobby_players(room_list, game_list)
 	)
 	
-	signal_router.register("update_armies", func(obj: Dictionary):
-		var armies: Array = obj.get("Armies", [])
-		if player_no >= 0 and player_no < armies.size():
-			my_army = int(armies[player_no])
-		caption_layer.update_armies(armies)
+	signal_router.register("init_players", func(obj: Dictionary):
+		game_step.emit(1)
+		var gamePlayers: Array = obj.get("gamePlayers", [])
+		world_svc.set_players(gamePlayers)
 	)
+	
+	#signal_router.register("armies", func(obj: Dictionary):
+		#var armies: Array = obj.get("Armies", [])
+		##if player_no >= 0 and player_no < armies.size():
+			##my_army = int(armies[player_no])
+		#caption_layer.update_armies(armies)
+	#)
 
 	signal_router.register("tick", func(obj: Dictionary):
+		game_step.emit(2)
 		world_svc.insert_actions(obj.get("actions", []))
+		var armies: Array = obj.get("Armies", [])
+		if !armies.is_empty():
+			caption_layer.update_armies(armies)
+		
+		var captionArray: Array = obj.get("Captions",[])
+		if !captionArray.is_empty():
+			caption_layer.update_captions(captionArray)
+			ui.update_player_territories(captionArray)
 	)
 
-	signal_router.register("player_caption", func(obj: Dictionary):
-		var dtos: Array = obj.get("Captions", [])
-		caption_layer.update_captions(dtos)
-		ui.update_player_territories(dtos)
-	)
-
-	signal_router.register("player_defeated", func(obj: Dictionary) -> void:
+	signal_router.register("defeated", func(obj: Dictionary) -> void:
 		if not obj.has("DefeatedPlayers"):
 			return
 
-		var defeated_players: Array = obj["DefeatedPlayers"]
+		var defeated_players: Array = obj["defeated"]
 		var count := defeated_players.size()
 		if count == 0:
 			return
@@ -300,7 +285,6 @@ func _register_routes() -> void:
 
 		ui.push_message("%d players have been defeated!" % count, Color.RED)
 	)
-
 
 # -----------------------------------------------------------------------------
 # Input callbacks
@@ -321,35 +305,31 @@ func _on_initiate(pos: Vector2) -> void:
 func _on_attack(pos: Vector2) -> void:
 	if sm == null or not sm.is_playing():
 		return
-
-	var x := int(pos.x)
-	var y := int(pos.y)
-	to_player = world_svc.get_owner_value(x, y)
-
-	if to_player == player_no:
-		return
-
 	action_popup.show_at(pos)
 
 
 func _on_popup_action(action: int, pos: Vector2) -> void:
+	var x := int(pos.x)
+	var y := int(pos.y)
+	var to_player = world_svc.get_owner_value(x, y)
+
+	var army_ratio := ui._get_army_pro()
 	match action:
 		1:
-			var x := int(pos.x)
-			var y := int(pos.y)
-			to_player = world_svc.get_owner_value(x, y)
-
-			var army_ratio := ui._get_army_pro()
-			var armies_attack := my_army * army_ratio / 100
-			
 			net.send_signal({
-				"type": "action_message",
+				"type": "action",
 				"actionType": 1,
-				"fromPlayer": player_no,
 				"toPlayer": to_player,
-				"amount": armies_attack
+				"amount": army_ratio
 			})
-		2: print("Popupaction 2")
+		2: 
+			net.send_signal({
+				"type": "action",
+				"actionType": 2,
+				#"fromPlayer": player_no,
+				"toPlayer": to_player,
+				"amount": army_ratio
+			})
 		3: print("Popupaction 3")
 		4: print("Popupaction 4")
 
@@ -382,7 +362,7 @@ func _create_player_palette(count: int) -> PackedColorArray:
 
 
 func set_room_background(room_id: int) -> void:
-	var path := "res://assets/backgrounds/room_%d.png" % room_id
+	var path := "res://assets/rooms/room%d/room_%d.png" % room_id %room_id
 	if not ResourceLoader.exists(path):
 		push_warning("Background not found: " + path)
 		return

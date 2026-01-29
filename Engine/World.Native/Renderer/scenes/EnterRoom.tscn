@@ -1,10 +1,8 @@
-[gd_scene load_steps=13 format=3 uid="uid://c5n66mpl1kfkx"]
+[gd_scene load_steps=8 format=3 uid="uid://c5n66mpl1kfkx"]
 
 [ext_resource type="Script" uid="uid://3vf6vk7cujo1" path="res://scripts/modules/ui/EnterRoom.gd" id="1_h18le"]
 [ext_resource type="Texture2D" uid="uid://brrwtnhwjpewo" path="res://assets/background.PNG" id="1_l4aiy"]
-[ext_resource type="Texture2D" uid="uid://c7ps1e0n3jfam" path="res://assets/RoomBack/1.PNG" id="3_rgm3t"]
-[ext_resource type="Texture2D" uid="uid://c58byapcj2rxe" path="res://assets/RoomBack/2.PNG" id="4_prfed"]
-[ext_resource type="Texture2D" uid="uid://b1p72iokv6s56" path="res://assets/RoomBack/3.PNG" id="5_27y20"]
+[ext_resource type="Script" uid="uid://35mg0ltny55" path="res://scripts/modules/ui/SelectRoom.gd" id="3_yba2m"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h18le"]
 content_margin_left = 20.0
@@ -25,23 +23,6 @@ bg_color = Color(0.2509804, 0.2509804, 0.2509804, 0.74509805)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lvveo"]
 bg_color = Color(0.2509804, 0.2509804, 0.2509804, 0.87058824)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5tefs"]
-border_width_left = 9
-border_width_top = 9
-border_width_right = 9
-border_width_bottom = 9
-border_color = Color(0.38483724, 0.29676738, 0.028190952, 0.972549)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rgm3t"]
-texture = ExtResource("3_rgm3t")
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_prfed"]
-texture = ExtResource("3_rgm3t")
 
 [node name="EnterRoom" type="Control"]
 layout_mode = 3
@@ -83,13 +64,23 @@ text = "TERRITORIAL.IO"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NameBox" type="LineEdit" parent="SelectMode/Panel"]
+[node name="HBox" type="HBoxContainer" parent="SelectMode/Panel"]
+layout_mode = 2
+
+[node name="NameBox" type="LineEdit" parent="SelectMode/Panel/HBox"]
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("StyleBoxFlat_h18le")
 theme_override_styles/focus = SubResource("StyleBoxFlat_rgm3t")
 placeholder_text = "Enter Name"
+
+[node name="SaveName" type="Button" parent="SelectMode/Panel/HBox"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Save"
 
 [node name="Buttons" type="GridContainer" parent="SelectMode/Panel"]
 layout_mode = 2
@@ -113,7 +104,7 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_yba2m")
 theme_override_styles/hover = SubResource("StyleBoxFlat_lvveo")
-text = "SinglePlayer"
+text = "ChangeName"
 
 [node name="SelectRoom" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -126,6 +117,7 @@ theme_override_constants/margin_left = 50
 theme_override_constants/margin_top = 50
 theme_override_constants/margin_right = 50
 theme_override_constants/margin_bottom = 50
+script = ExtResource("3_yba2m")
 
 [node name="BntControl" type="Control" parent="SelectRoom"]
 layout_mode = 2
@@ -156,41 +148,6 @@ layout_mode = 2
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 8
 columns = 3
-
-[node name="PanelContainer" type="PanelContainer" parent="SelectRoom/Rooms/EnterRoom"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_5tefs")
-
-[node name="RoomOne" type="Button" parent="SelectRoom/Rooms/EnterRoom/PanelContainer"]
-custom_minimum_size = Vector2(300, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.33333334, 0.33333334, 0.33333334, 1)
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxTexture_rgm3t")
-theme_override_styles/hover = SubResource("StyleBoxTexture_prfed")
-text = "Room1"
-
-[node name="PanelContainer2" type="PanelContainer" parent="SelectRoom/Rooms/EnterRoom"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_5tefs")
-
-[node name="TextureButton" type="TextureButton" parent="SelectRoom/Rooms/EnterRoom/PanelContainer2"]
-custom_minimum_size = Vector2(300, 300)
-layout_mode = 2
-texture_normal = ExtResource("4_prfed")
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="PanelContainer3" type="PanelContainer" parent="SelectRoom/Rooms/EnterRoom"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_5tefs")
-
-[node name="TextureButton" type="TextureButton" parent="SelectRoom/Rooms/EnterRoom/PanelContainer3"]
-custom_minimum_size = Vector2(300, 300)
-layout_mode = 2
-texture_normal = ExtResource("5_27y20")
-ignore_texture_size = true
-stretch_mode = 0
 
 [node name="Buttons" type="MarginContainer" parent="."]
 layout_mode = 1

@@ -61,6 +61,7 @@ func _connect_ui_signals() -> void:
 
 	login.login_success.connect(_on_login_success)
 	login.to_reg_press.connect(_on_signup_requested)
+	login.logout_api_done.connect(_on_logout_api_done)
 
 	signup.to_login_pressed.connect(_on_login_requested_from_signup)
 	signup.register_success.connect(_on_register_success)
@@ -72,7 +73,7 @@ func _connect_ui_signals() -> void:
 
 func _connect_world_signals() -> void:
 	world.websocket_connected.connect(_on_ws_connected)
-	world.enter_room_ok.connect(_on_enter_room_ok)
+	#world.enter_room_ok.connect(_on_enter_room_ok)
 	world.game_out.connect(_on_game_out)
 	world.game_step.connect(_on_game_step)
 	world.auth_failed.connect(_on_auth_failed)
@@ -97,28 +98,31 @@ func _on_auth_failed(_reason: String) -> void:
 # -----------------------------------------------------------------------------
 # Room select -> connect websocket -> enter room
 # -----------------------------------------------------------------------------
-func _on_room_selected(room_id: int, player_label: String) -> void:
-	var token := _AuthState.token if _AuthState.load_token() else ""
-	if token.is_empty():
-		_AuthState.clear_token()
-		app_state.transition(GameStateMachine.State.AUTH)
-		return
+func _on_room_selected(room_id: int, player_label: String, token: String) -> void:
+	#var token := _AuthState.token if _AuthState.load_token() else ""
+	#if token.is_empty():
+		#_AuthState.clear_token()
+		#app_state.transition(GameStateMachine.State.AUTH)
+		#return
 
 	# save intent until ws connected
 	_pending_room_id = room_id
 	_pending_player_label = player_label
 
 	app_state.transition(GameStateMachine.State.CONNECTING)
-
+	print(token)
 	# ✅ connect websocket ONLY now
 	world.setup_with_token(token)
 
 func _on_ws_connected() -> void:
 	# websocket ready, now enter room
 	if _pending_room_id >= 0:
-		world.enter_room(_pending_room_id, _pending_player_label)
-		_pending_room_id = -1
-		_pending_player_label = ""
+		#world.enter_room(_pending_room_id, _pending_player_label)
+		#_pending_room_id = -1
+		#_pending_player_label = ""
+		print("socket connected")
+		world.set_room_id(_pending_room_id)
+		app_state.transition(GameStateMachine.State.LOBBY)
 	else:
 		# no pending room => just go back to select
 		app_state.transition(GameStateMachine.State.ROOM_SELECT)
@@ -142,16 +146,20 @@ func _on_game_out() -> void:
 # -----------------------------------------------------------------------------
 # Room/game state transitions
 # -----------------------------------------------------------------------------
-func _on_enter_room_ok(room_state: int) -> void:
-	match room_state:
-		1: app_state.transition(GameStateMachine.State.LOBBY)
-		2: app_state.transition(GameStateMachine.State.PLAYING)
-		_: app_state.transition(GameStateMachine.State.ROOM_SELECT)
+#func _on_enter_room_ok(room_state: int) -> void:
+	#match room_state:
+		#1: app_state.transition(GameStateMachine.State.LOBBY)
+		#2: app_state.transition(GameStateMachine.State.PLAYING)
+		#_: app_state.transition(GameStateMachine.State.ROOM_SELECT)
 
 func _on_game_step(step: int) -> void:
 	match step:
-		1: app_state.transition(GameStateMachine.State.COUNTDOWN)
-		2: app_state.transition(GameStateMachine.State.PLAYING)
+		1: 
+			if app_state.is_lobby():
+				app_state.transition(GameStateMachine.State.INIT)
+		2: 
+			if app_state.is_init_step():
+				app_state.transition(GameStateMachine.State.PLAYING)
 		_: pass
 
 
@@ -165,7 +173,7 @@ func _on_login_requested_from_signup() -> void:
 	_show_login()
 
 func _on_login_requested_from_enter_room() -> void:
-	_AuthState.clear_token()
+	#_AuthState.clear_token()
 	# also ensure ws closed
 	if world.has_method("reset_connection"):
 		world.reset_connection()
@@ -210,7 +218,7 @@ func _on_state_changed(new_state: int, _old_state: int) -> void:
 			enter_room.hide()
 			world.show_lobby()
 
-		GameStateMachine.State.COUNTDOWN:
+		GameStateMachine.State.INIT:
 			shop.hide()
 			enter_room.hide()
 			world.start_countdown()
@@ -231,3 +239,17 @@ func _show_login() -> void:
 func _show_signup() -> void:
 	login.hide()
 	signup.show()
+	
+
+func _on_logout_api_done() -> void:
+	# close websocket
+	if world.has_method("reset_connection"):
+		world.reset_connection()
+
+	# clear token
+	_AuthState.clear_token()
+
+	_pending_room_id = -1
+	_pending_player_label = ""
+
+	app_state.transition(GameStateMachine.State.AUTH)

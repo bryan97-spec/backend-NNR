@@ -10,7 +10,7 @@ enum State {
 	CONNECTED,
 	ROOM_SELECT,
 	LOBBY,
-	COUNTDOWN,
+	INIT,
 	PLAYING
 }
 
@@ -29,5 +29,5 @@ func is_connecting() -> bool: return state == State.CONNECTING
 func is_ws_connected() -> bool: return state == State.CONNECTED
 func is_room_select() -> bool: return state == State.ROOM_SELECT
 func is_lobby() -> bool: return state == State.LOBBY
-func is_countdown() -> bool: return state == State.COUNTDOWN
+func is_init_step() -> bool: return state == State.INIT
 func is_playing() -> bool: return state == State.PLAYING

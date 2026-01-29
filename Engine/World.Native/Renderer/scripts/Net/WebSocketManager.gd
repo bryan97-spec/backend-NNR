@@ -26,12 +26,13 @@ func connect_ws() -> void:
 	connecting = true
 	is_connected = false
 
+	var url_with_token := "%s?token=%s" % [signaling_url, token]
 	ws = WebSocketPeer.new()
-	ws.handshake_headers = PackedStringArray([
-		"Authorization: Bearer %s" % token
-	])
+	#ws.handshake_headers = PackedStringArray([
+		#"Authorization: Bearer %s" % token
+	#])
 
-	var err := ws.connect_to_url(signaling_url)
+	var err := ws.connect_to_url(url_with_token)
 	if err != OK:
 		connecting = false
 		push_error("WebSocket connect_to_url failed: %s" % str(err))

@@ -35,10 +35,10 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 48
 text = "Login"
 
-[node name="EmailInput" type="LineEdit" parent="Login/VBoxContainer"]
+[node name="UsernameInput" type="LineEdit" parent="Login/VBoxContainer"]
 custom_minimum_size = Vector2(500, 50)
 layout_mode = 2
-placeholder_text = "Enter Email"
+placeholder_text = "User name"
 
 [node name="PasswordInput" type="LineEdit" parent="Login/VBoxContainer"]
 custom_minimum_size = Vector2(500, 50)
@@ -58,4 +58,22 @@ text = "... Sign Up"
 
 [node name="LblError" type="Label" parent="Login/VBoxContainer"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 24
+
+[node name="Margin" type="MarginContainer" parent="Login"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Logout" type="Button" parent="Login/Margin"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+theme_override_constants/h_separation = 4
+text = "Logout
+"
