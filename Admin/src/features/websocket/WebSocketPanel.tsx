@@ -10,10 +10,10 @@ export type WebSocketPanelProps = {
   setForm: (value: WebSocketFormState) => void;
   onConnect: () => void;
   onDisconnect: () => void;
-  onJoinRoom: () => void;
-  onLeaveRoom: () => void;
-  onJoinRooms: () => void;
-  onEnterWorld: () => void;
+  // onJoinRoom: () => void;
+  // onLeaveRoom: () => void;
+  // onJoinRooms: () => void;
+  onGetReady: () => void;
   onClearMessages: () => void;
 };
 
@@ -24,10 +24,10 @@ export function WebSocketPanel({
   setForm,
   onConnect,
   onDisconnect,
-  onJoinRoom,
-  onLeaveRoom,
-  onJoinRooms,
-  onEnterWorld,
+  // onJoinRoom,
+  // onLeaveRoom,
+  // onJoinRooms,
+  onGetReady: onEnterWorld,
   onClearMessages
 }: WebSocketPanelProps) {
   return (
@@ -65,7 +65,7 @@ export function WebSocketPanel({
           placeholder="1, 2, 3"
         />
         <div className="actions">
-          <Button variant="primary" onClick={onJoinRoom}>
+          {/* <Button variant="primary" onClick={onJoinRoom}>
             Join room
           </Button>
           <Button variant="ghost" onClick={onLeaveRoom}>
@@ -73,7 +73,7 @@ export function WebSocketPanel({
           </Button>
           <Button variant="ghost" onClick={onJoinRooms}>
             Join rooms
-          </Button>
+          </Button> */}
           <Button variant="ghost" onClick={onEnterWorld}>
             Enter world
           </Button>

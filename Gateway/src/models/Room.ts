@@ -32,9 +32,12 @@ export class Room {
     /* =====================
      * Runtime state
      * ===================== */
-    private readonly players = new Set<string>();
+    private readonly players = new Map<string, Boolean>();      // <user_name, ready>
     private readonly sockets = new Map<string, WebSocket>();    // <user_name, websocket>
     private readonly world: WorldBridge;
+
+    private tickTimer: NodeJS.Timeout | null = null;
+    private readonly TICK_INTERVAL_MS = 200;
 
     /* =====================
      * Construction
@@ -50,6 +53,25 @@ export class Room {
             throw new Error("Failed to initialize world");
         }
         this.entity.save();
+    }
+
+    private startTickLoop(): void {
+        if (this.tickTimer) return; // prevent double start
+
+        this.tickTimer = setInterval(async () => {
+            try {
+                await this.tick();
+            } catch (err) {
+                console.error("Room tick failed:", err);
+            }
+        }, this.TICK_INTERVAL_MS);
+    }
+
+    private stopTickLoop(): void {
+        if (!this.tickTimer) return;
+
+        clearInterval(this.tickTimer);
+        this.tickTimer = null;
     }
 
     /* =====================
@@ -97,20 +119,43 @@ export class Room {
     /* =========================
      * Player & socket handling
      * ========================= */
-    addPlayer(userId: string, ws: WebSocket): void {
-        this.players.add(userId);
-        this.sockets.set(userId, ws);
+    addPlayer(user_name: string, ws: WebSocket): void {
+        this.players.set(user_name, false);
+        this.sockets.set(user_name, ws);
 
         ws.on("message", (raw) => {
-            this.onClientMessage(userId, raw);
+            this.onClientMessage(user_name, raw);
         });
 
         ws.on("close", () => {
-            this.players.delete(userId);
-            this.sockets.delete(userId);
+            this.players.delete(user_name);
+            this.sockets.delete(user_name);
             //   this.world.removePlayer(userId);
         });
     }
+
+    readyPlayer(user_name: string): boolean {
+        // 1. Check if player already exists
+        if (this.players.has(user_name)) {
+            return false; // already ready / already in room
+        }
+
+        // 2. Check if websocket already exists for this user
+        const socket = this.sockets.get(user_name);
+        if (!socket) {
+            return false; // no websocket → invalid state
+        }
+
+        // Optional: check socket state
+        if (socket.readyState !== socket.OPEN) {
+            return false; // socket exists but is not usable
+        }
+
+        // 3. Mark player as ready
+        this.players.set(user_name, true);
+        return true;
+    }
+
 
     removePlayer(user_name: string): void {
         this.players.delete(user_name);
@@ -195,9 +240,12 @@ export class Room {
      * Room info helpers
      * ===================== */
     getRoomPlayers(): Player[] {
-        return Array.from(this.players).map((userId, i) => ({
-            playerNo: i,
-            displayName: userId
-        }));
+        return Array.from(this.players.entries()).map(
+            ([userName, ready], i) => ({
+                playerNo: i,
+                displayName: userName,
+                ready
+            })
+        );
     }
 }

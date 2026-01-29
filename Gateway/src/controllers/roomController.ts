@@ -91,7 +91,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       return res.status(404).json({ message: 'Room not found' });
     }
 
-    
+
     const user = await UserEntity.findByUserName(userName);
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -122,7 +122,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
       throw new Error("no instance in room manager")
     } else {
       var state = await roomInstance.getWorldState();
-      if ( state == WorldState.InitPlayers) {
+      if (state == WorldState.InitPlayers) {
         // await roomInstance.addPlayer(userName);
         await userModel.joinRoom(roomId);
 
@@ -145,35 +145,49 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
 const leaveRoom = async (req: Request, res: Response): Promise<Response> => {
   try {
     const userPayload = req.user;
-    const userName = typeof userPayload === 'string' ? null : userPayload?.user_name;
-    const roomId = Number(req.params.roomId);
+    const userName =
+      typeof userPayload === 'string' ? null : userPayload?.user_name;
 
-    if (!roomId || !userName) {
-      return res.status(400).json({ message: 'Room id and user name are required' });
+    if (!userName) {
+      return res.status(401).json({ message: 'Unauthorized' });
     }
 
-    const deletedCount = await RoomUserEntity.destroy({
+    // 1. Find the room the user is in
+    const roomUser = await RoomUserEntity.findOne({
+      where: { user_name: userName }
+    });
+
+    if (!roomUser) {
+      return res.status(404).json({ message: 'User not in room' });
+    }
+
+    const roomId = roomUser.room_id;
+
+    // 2. Remove DB record
+    await RoomUserEntity.destroy({
       where: {
         room_id: roomId,
         user_name: userName
       }
     });
 
-    if (deletedCount === 0) {
-      return res.status(404).json({ message: 'User not in room' });
+    // 3. Update runtime state
+    const room = AppContext.roomManager.get(roomId);
+    if (room) {
+      room.removePlayer(userName);
     }
-
-    AppContext.roomManager.get(roomId)?.removePlayer(userName);
 
     return res.status(200).json({
       message: 'Left room successfully',
       roomId,
-      userName: userName
+      userName
     });
   } catch (error) {
+    console.error('leaveRoom error:', error);
     return res.status(500).json({ message: 'Server error' });
   }
 };
+
 
 const addUsersToRoom = async (req: Request, res: Response): Promise<Response> => {
   try {

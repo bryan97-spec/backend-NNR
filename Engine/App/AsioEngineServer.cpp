@@ -603,30 +603,6 @@ int main(int argc, char* argv[])
             std::ostringstream payload_fields;
             switch (static_cast<WorldMessages>(*message_type))
             {
-            case WorldMessages::TICK_INPUT:
-            {
-                const auto user_id = ExtractJsonString(line, "userId");
-                std::cout << "Received input message";
-                if (user_id)
-                {
-                    std::cout << " from user " << *user_id;
-                }
-                std::cout << ".\n";
-                payload_fields << "\"ok\":true";
-                break;
-            }
-            case WorldMessages::ENTER_WORLD:
-            {
-                const auto user_id = ExtractJsonString(line, "userId");
-                std::cout << "Received enter_world request";
-                if (user_id)
-                {
-                    std::cout << " from user " << *user_id;
-                }
-                std::cout << ".\n";
-                payload_fields << "\"ok\":true";
-                break;
-            }
             case WorldMessages::GET_WORLD_STATE:
             {
                 const auto state = world.GetGameState();

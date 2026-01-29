@@ -7,7 +7,8 @@ import { UserEntity } from '../models/database';
 import { WsCloseCode } from './WsCloseCode';
 import { WsMessageTypes, ClientMessage,
   ClientActionMessage,
-  ClientInitPlayerMessage } from './WsMessage';
+  ClientInitPlayerMessage, 
+  ClientReadyMessage} from './WsMessage';
 
 type WebSocketWithSession = WebSocket & {
   session?: WsSessionPayload;
@@ -88,6 +89,11 @@ export class WebSocketHub {
     if (!room) return;
 
     switch (msg.type) {
+      case WsMessageTypes.GET_READY: {
+        // const m = msg as ClientReadyMessage;
+        room.readyPlayer(ws.session.user_name);
+        break;
+      }
       case WsMessageTypes.ACTION: {
         const m = msg as ClientActionMessage;
 

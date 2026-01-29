@@ -4,6 +4,7 @@ import sequelize from '../../config/sequelize';
 export interface RoomConfigAttributes {
   id: number;
   name: string;
+  lobby_secs: number;
   width: number;
   height: number;
   map_number: number;
@@ -36,6 +37,7 @@ class RoomConfigEntity
   public id!: number;
   public room_id!: number;
   public name!: string;
+  public lobby_secs: number;
   public width!: number;
   public height!: number;
   public map_number!: number;
@@ -67,6 +69,11 @@ RoomConfigEntity.init(
       type: DataTypes.STRING,
       allowNull: false,
       unique: true
+    },
+    lobby_secs: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 30
     },
     width: {
       type: DataTypes.INTEGER,

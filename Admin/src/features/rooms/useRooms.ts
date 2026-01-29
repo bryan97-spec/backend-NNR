@@ -122,7 +122,7 @@ export function useRooms({ baseUrl, token, onResponse }: UseRoomsOptions) {
   const handleLeaveRoom = async () => {
     const result = await postGateway<{ message: string }>(
       baseUrl,
-      `/rooms/${leaveRoomForm.roomId}/leave`,
+      `/rooms/leave`,
       {},
       token
     );

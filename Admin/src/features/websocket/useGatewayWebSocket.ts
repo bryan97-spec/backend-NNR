@@ -6,6 +6,27 @@ export type UseGatewayWebSocketOptions = {
   token: string;
 };
 
+export enum WsMessageTypes {
+  /* ----------------------------
+   * SERVER -> CLIENT (100–199)
+   * ---------------------------- */
+  ROOM_PLAYERS = 100,
+  INIT_PLAYERS = 101,
+  TICK = 102,
+
+  /* ----------------------------
+   * CLIENT -> SERVER (200–299)
+   * ---------------------------- */
+  ACTION = 200,
+  INIT_PLAYER = 201,
+  GET_READY = 202
+}
+
+type WsPayload = {
+  type: WsMessageTypes;
+  [key: string]: unknown;
+};
+
 export function useGatewayWebSocket({ baseUrl, token }: UseGatewayWebSocketOptions) {
   const [status, setStatus] = useState<WebSocketStatus>('disconnected');
   const [messages, setMessages] = useState<string[]>([]);
@@ -90,7 +111,7 @@ export function useGatewayWebSocket({ baseUrl, token }: UseGatewayWebSocketOptio
     }
   };
 
-  const send = (payload: Record<string, unknown>) => {
+  const send = (payload: WsPayload) => {
     if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
       appendMessage('send', 'WebSocket is not connected');
       return;
@@ -99,38 +120,38 @@ export function useGatewayWebSocket({ baseUrl, token }: UseGatewayWebSocketOptio
     appendMessage('send', payload);
   };
 
-  const joinRoom = () => {
-    const roomId = Number(form.roomId);
-    if (!roomId) {
-      appendMessage('send', 'Provide a valid room ID');
-      return;
-    }
-    send({ type: 'join_room', roomId });
-  };
+  // const joinRoom = () => {
+  //   const roomId = Number(form.roomId);
+  //   if (!roomId) {
+  //     appendMessage('send', 'Provide a valid room ID');
+  //     return;
+  //   }
+  //   send({ type: 'join_room', roomId });
+  // };
 
-  const joinRooms = () => {
-    const roomIds = form.roomIds
-      .split(',')
-      .map((id) => Number(id.trim()))
-      .filter((id) => !Number.isNaN(id));
-    if (roomIds.length === 0) {
-      appendMessage('send', 'Provide at least one room ID');
-      return;
-    }
-    send({ type: 'join_rooms', roomIds });
-  };
+  // const joinRooms = () => {
+  //   const roomIds = form.roomIds
+  //     .split(',')
+  //     .map((id) => Number(id.trim()))
+  //     .filter((id) => !Number.isNaN(id));
+  //   if (roomIds.length === 0) {
+  //     appendMessage('send', 'Provide at least one room ID');
+  //     return;
+  //   }
+  //   send({ type: 'join_rooms', roomIds });
+  // };
 
-  const leaveRoom = () => {
-    const roomId = Number(form.roomId);
-    if (!roomId) {
-      appendMessage('send', 'Provide a valid room ID');
-      return;
-    }
-    send({ type: 'leave_room', roomId });
-  };
+  // const leaveRoom = () => {
+  //   const roomId = Number(form.roomId);
+  //   if (!roomId) {
+  //     appendMessage('send', 'Provide a valid room ID');
+  //     return;
+  //   }
+  //   send({ type: 'leave_room', roomId });
+  // };
 
-  const enterWorld = () => {
-    send({ type: 'enter_world' });
+  const getReady = () => {
+    send({ type: WsMessageTypes.GET_READY });
   };
 
   const clearMessages = () => setMessages([]);
@@ -142,10 +163,10 @@ export function useGatewayWebSocket({ baseUrl, token }: UseGatewayWebSocketOptio
     setForm,
     connect,
     disconnect,
-    joinRoom,
-    joinRooms,
-    leaveRoom,
-    enterWorld,
+    // joinRoom,
+    // joinRooms,
+    // leaveRoom,
+    getReady: getReady,
     clearMessages
   };
 }

@@ -15,6 +15,7 @@ export enum WsMessageTypes {
    * ---------------------------- */
   ACTION = 200,
   INIT_PLAYER = 201,
+  GET_READY = 202
 }
 
 /* ============================================================
@@ -24,6 +25,7 @@ export enum WsMessageTypes {
 export type Player = {
   playerNo: number;
   displayName: string;
+  ready: Boolean;
 };
 
 export type PlayerCaption = {
@@ -51,7 +53,12 @@ export type ClientInitPlayerMessage = {
   initY: number;
 };
 
+export type ClientReadyMessage = {
+  type: WsMessageTypes.GET_READY;
+}
+
 export type ClientMessage =
+  | ClientReadyMessage
   | ClientActionMessage
   | ClientInitPlayerMessage;
 
