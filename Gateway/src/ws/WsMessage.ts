@@ -35,15 +35,15 @@ export type PlayerCaption = {
   x: number;
   y: number;
 };
-
+ 
 /* ============================================================
  * CLIENT -> SERVER
  * ============================================================ */
 
 export type ClientActionMessage = {
   type: WsMessageTypes.ACTION;
-  actionType: 1 | 2 | 3; // 1: attack, 2: send, 3: other
-  toPlayer: number;
+  action_type: 1 | 2 | 3; // 1: attack, 2: send, 3: other
+  to_player: number;
   amount: number; // double
 };
 
@@ -66,6 +66,12 @@ export type ClientMessage =
  * SERVER -> CLIENT
  * ============================================================ */
 
+export type ServerActionVector = {
+  from_player: number;
+  to_player: number;
+  repeat?: number;
+}
+
 /**
  * All players in the room
  */
@@ -87,12 +93,12 @@ export type ServerInitPlayersMessage = {
  * Tick (authoritative world update)
  */
 export type ServerTickMessage = {
-  type: WsMessageTypes.TICK;
-  tickId: number;
-  actions: unknown[];        // action vectors
+  type: WsMessageTypes;
+  tick_id: number;
+  action_vectors: ServerActionVector[];        // action vectors
   armies: number[];          // armies per playerNo
   captions: PlayerCaption[];
-  defeated: number[];        // defeated playerNos (this tick)
+  defeated?: number[];        // defeated playerNos (this tick)
 };
 
 export type ServerMessage =

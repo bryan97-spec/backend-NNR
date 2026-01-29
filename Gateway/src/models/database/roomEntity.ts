@@ -20,7 +20,8 @@ type RoomCreationAttributes = Optional<RoomAttributes, 'id' | 'created_at' | 'up
 class RoomEntity extends Model<RoomAttributes, RoomCreationAttributes> implements RoomAttributes {
   public id!: number;
   public name!: string;
-  lobby_secs: number;
+  public lobby_secs: number;
+  public bufferred_ticks: number;
   public start_time?: Date | null;
   public end_time?: Date | null;
   public state!: RoomState;
@@ -56,6 +57,11 @@ RoomEntity.init(
       type: DataTypes.INTEGER,
       allowNull: false,
       defaultValue: 30
+    },
+    bufferred_ticks: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 300
     },
     start_time: {
       type: DataTypes.DATE,

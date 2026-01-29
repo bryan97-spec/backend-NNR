@@ -5,6 +5,7 @@ export interface RoomConfigAttributes {
   id: number;
   name: string;
   lobby_secs: number;
+  bufferred_ticks: number;
   width: number;
   height: number;
   map_number: number;
@@ -38,6 +39,7 @@ class RoomConfigEntity
   public room_id!: number;
   public name!: string;
   public lobby_secs: number;
+  public bufferred_ticks: number;
   public width!: number;
   public height!: number;
   public map_number!: number;
@@ -74,6 +76,11 @@ RoomConfigEntity.init(
       type: DataTypes.INTEGER,
       allowNull: false,
       defaultValue: 30
+    },
+    bufferred_ticks: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 300
     },
     width: {
       type: DataTypes.INTEGER,

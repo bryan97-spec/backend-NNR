@@ -28,6 +28,9 @@ export type LabelPos = {
 export class WorldBridge {
   private readonly ipc: IpcClient;
 
+  public world_state: WorldState = WorldState.Invalid;
+  public 
+
   constructor(private readonly roomId: number) {
     this.ipc = new IpcClient({ roomId });
     // this.ipc.on('tick', (message) => {

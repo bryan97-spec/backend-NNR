@@ -11,6 +11,7 @@ import {
     type ServerTickMessage,
     type Player
 } from "../ws/WsMessage";
+import { TickRingBuffer } from "./TickRingBuffer";
 
 export type CreateRoomParams = {
     name: string;
@@ -28,6 +29,7 @@ export type CreateRoomParams = {
     background_player?: number;
 };
 
+
 export class Room {
     /* =====================
      * Runtime state
@@ -36,9 +38,11 @@ export class Room {
     private readonly sockets = new Map<string, WebSocket>();    // <user_name, websocket>
     private readonly world: WorldBridge;
 
-    private tickTimer: NodeJS.Timeout | null = null;
-    private readonly TICK_INTERVAL_MS = 200;
+    private clientTickTimer: NodeJS.Timeout | null = null;
+    private readonly CLIENT_TICK_INTERVAL_MS = 200;
 
+    private tickBuffer: TickRingBuffer;
+    private tick_id: number = 0;
     /* =====================
      * Construction
      * ===================== */
@@ -52,26 +56,29 @@ export class Room {
             this.entity.start_time = null;
             throw new Error("Failed to initialize world");
         }
+        this.tickBuffer = new TickRingBuffer(this.entity.bufferred_ticks);
+        this.startClientTickLoop();
         this.entity.save();
     }
 
-    private startTickLoop(): void {
-        if (this.tickTimer) return; // prevent double start
+    private startClientTickLoop(): void {
+        if (this.clientTickTimer) return; // prevent double start
 
-        this.tickTimer = setInterval(async () => {
+        this.clientTickTimer = setInterval(async () => {
             try {
-                await this.tick();
+                await this.clientTick();
+                this.tick_id++;
             } catch (err) {
                 console.error("Room tick failed:", err);
             }
-        }, this.TICK_INTERVAL_MS);
+        }, this.CLIENT_TICK_INTERVAL_MS);
     }
 
-    private stopTickLoop(): void {
-        if (!this.tickTimer) return;
+    private stopClientTickLoop(): void {
+        if (!this.clientTickTimer) return;
 
-        clearInterval(this.tickTimer);
-        this.tickTimer = null;
+        clearInterval(this.clientTickTimer);
+        this.clientTickTimer = null;
     }
 
     /* =====================
@@ -222,18 +229,25 @@ export class Room {
     /* =====================
      * Tick loop (called by scheduler / worker)
      * ===================== */
-    async tick(): Promise<void> {
-        // const snapshot = await this.world.tick();
+    async clientTick(): Promise<void> {
 
-        // const msg: ServerTickMessage = {
-        //     type: WsMessageTypes.TICK,
-        //     actions: snapshot.actions,
-        //     Armies: snapshot.armies,
-        //     Captions: snapshot.captions,
-        //     defeated: snapshot.defeated
-        // };
+        var tickMessage = {
+            type: WsMessageTypes.TICK,
+            tick_id: this.tick_id,
+            // action_vectors: ServerActionVector[];
+            action_vectors: [],
+            armies: [],
+            // armies: number[];
+            // captions: PlayerCaption[]
+            captions: [],
+            // defeated?: number[];
+            defeated: []
+        }
 
-        // this.broadcast(msg);
+        this.tickBuffer.push(tickMessage);
+
+        this.broadcast(tickMessage);
+
     }
 
     /* =====================
