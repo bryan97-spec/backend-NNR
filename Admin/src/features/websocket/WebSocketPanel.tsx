@@ -80,7 +80,11 @@ export function WebSocketPanel({
         </div>
         <div className="card">
           <h4>WebSocket log</h4>
-          <CodeBlock>{messages.length ? messages.join('\n\n') : 'No messages yet.'}</CodeBlock>
+          <CodeBlock>
+            {messages.length
+              ? messages.slice(-10).join('\n\n')
+              : 'No messages yet.'}
+          </CodeBlock>
           <Button variant="ghost" onClick={onClearMessages}>
             Clear log
           </Button>

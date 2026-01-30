@@ -23,10 +23,8 @@ const startServer = async (): Promise<void> => {
     // const shouldForce = process.env.SEQUELIZE_SYNC_FORCE === 'true';
     // await sequelize.sync({ alter: shouldAlter, force: shouldForce });
 
-    const rooms = await AppContext.roomManager.forceStartAllRooms();
-    rooms.map(async room => {
-      await room.restartWorld();
-    });
+    await AppContext.roomManager.forceStartAllRooms();
+    
     // AppContext.roomManager.ensureRooms(endedRooms.map((room) => room.id));
 
     // startRoomStateWorker();

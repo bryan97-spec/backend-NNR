@@ -13,7 +13,7 @@
 
 #include "WorldLogicCore.h"
 #include "SocketMessage.h"
-
+#include <atomic>
 
 IpcServer::IpcServer(asio::io_context& io, uint16_t port)
     : _acceptor(io, { asio::ip::tcp::v4(), port })
@@ -33,6 +33,7 @@ void IpcServer::ReadExact(void* data, size_t size)
 
 void IpcServer::WriteExact(const void* data, size_t size)
 {
+    std::lock_guard<std::mutex> lock(_write_mutex);
     asio::write(_socket, asio::buffer(data, size));
 }
 
@@ -518,6 +519,10 @@ void AppendLabelPositions(std::ostringstream& output, const std::vector<LabelPos
 }
 } // namespace
 
+
+
+
+
 int main(int argc, char* argv[])
 {
     int port = ParseIntOrDefault(argc > 1 ? argv[1] : nullptr, 5000);
@@ -535,92 +540,106 @@ int main(int argc, char* argv[])
         << ").\n";
 
     WorldLogicCore world(
-        /* width */ 80,
-        /* height */ 40,
-        /* player_count */ 5,
-        /* initial_army_size */ 1000,
-        /* army_grow */ 1,
-        /* pixel_limit */ 10,
-        /* defense_rate */ 50,
-        /* defense_base */ 1,
-        /* background_player */ 0,
-        /* attack_repeat */ 1
+        80, 40, 5, 1000, 1, 10, 50, 1, 0, 1
     );
 
-    world.InitPlayers({});   // this sets world state as "InitPlayers"
+    world.InitPlayers({});
 
     asio::io_context io_context;
     auto work_guard = asio::make_work_guard(io_context);
     IpcServer server(io_context, static_cast<uint16_t>(port));
 
     std::vector<std::thread> io_threads;
-    io_threads.reserve(static_cast<size_t>(thread_count));
     for (int i = 0; i < thread_count; ++i)
     {
-        io_threads.emplace_back([&io_context]() { io_context.run(); });
+        io_threads.emplace_back([&]() { io_context.run(); });
     }
 
-    std::thread accept_thread([&server, &world, port]() {
+    std::thread accept_thread([&]() {
+        std::atomic<bool> running{ true };
+
         std::cout << "Waiting for IPC connection on port " << port << "...\n";
         server.Accept();
         std::cout << "IPC client connected.\n";
 
+        /* ===============================
+         * World snapshot push thread
+         * =============================== */
+        std::thread world_push_thread([&]() {
+            using namespace std::chrono_literals;
+
+            while (running)
+            {
+                std::ostringstream payload;
+                payload
+                    << "\"state\":" << static_cast<int>(world.GetGameState())
+                    << ",\"world\":";
+                AppendNumberArray(payload, world.GetWorldSnapshotCopy());
+
+                const std::string msg =
+                    BuildResponse(
+                        "",
+                        WorldMessages::GET_WORLD_SNAPSHOT,
+                        payload.str()
+                    );
+
+                server.WriteExact(msg.c_str(), msg.size());
+                server.WriteExact("\n", 1);
+
+                std::this_thread::sleep_for(100ms);
+            }
+            });
+
         asio::streambuf buffer;
         asio::error_code error;
+
         while (true)
         {
-            const size_t bytes = asio::read_until(server.Socket(), buffer, '\n', error);
+            asio::read_until(server.Socket(), buffer, '\n', error);
             if (error)
             {
                 std::cout << "IPC client disconnected: " << error.message() << "\n";
+                running = false;
                 break;
             }
-            (void)bytes;
 
             std::istream stream(&buffer);
             std::string line;
             std::getline(stream, line);
             line = Trim(line);
             if (line.empty())
-            {
                 continue;
-            }
 
             const auto type = ExtractJsonString(line, "type");
             const auto request_id = ExtractJsonString(line, "requestId");
+
             std::optional<int> message_type = ExtractJsonInt(line, "type");
             if (!message_type && type)
-            {
                 message_type = MapTypeStringToMessage(*type);
-            }
 
             if (!message_type)
             {
-                std::cout << "Received IPC message with unknown type.\n";
+                std::cout << "Unknown IPC message type\n";
                 continue;
             }
 
             std::ostringstream payload_fields;
+
             switch (static_cast<WorldMessages>(*message_type))
             {
             case WorldMessages::GET_WORLD_STATE:
-            {
-                const auto state = world.GetGameState();
-                payload_fields << "\"state\":" << static_cast<int>(state);
+                payload_fields << "\"state\":" << static_cast<int>(world.GetGameState());
                 break;
-            }
+
             case WorldMessages::START_WORLD:
-            {
-                const auto state = world.StartWorld();
-                payload_fields << "\"state\":" << static_cast<int>(state);
+                payload_fields << "\"state\":" << static_cast<int>(world.StartWorld());
                 break;
-            }
+
             case WorldMessages::STOP_WORLD:
-            {
                 world.StopWorld();
                 payload_fields << "\"ok\":true";
                 break;
-            }
+
             case WorldMessages::INIT_PLAYERS:
             {
                 auto players = ParsePlayers(line);
@@ -628,35 +647,7 @@ int main(int argc, char* argv[])
                 payload_fields << "\"ok\":true,\"count\":" << players.size();
                 break;
             }
-            case WorldMessages::GET_GAME_STATE:
-            {
-                const auto state = world.GetGameState();
-                payload_fields << "\"state\":" << static_cast<int>(state);
-                break;
-            }
-            case WorldMessages::GET_NEIGHBOURS:
-            {
-                const auto player_no = ExtractJsonInt(line, "playerNo").value_or(0);
-                auto neighbours = world.GetNeighbours(static_cast<uint8_t>(player_no));
-                payload_fields << "\"neighbours\":";
-                AppendNumberArray(payload_fields, neighbours);
-                break;
-            }
-            case WorldMessages::GET_OWNER:
-            {
-                const auto x = ExtractJsonInt(line, "x").value_or(0);
-                const auto y = ExtractJsonInt(line, "y").value_or(0);
-                const auto owner = world.GetOwner(x, y);
-                payload_fields << "\"owner\":" << owner;
-                break;
-            }
-            case WorldMessages::CONSUME_BOUNDARY_PLAYER_ACTIONS:
-            {
-                auto actions = world.ConsumeBoundaryPlayerActions();
-                payload_fields << "\"actions\":";
-                AppendPlayerActions(payload_fields, actions);
-                break;
-            }
+
             case WorldMessages::ADD_ACTIONS:
             {
                 auto actions = ParsePlayerActions(line);
@@ -664,43 +655,15 @@ int main(int argc, char* argv[])
                 payload_fields << "\"ok\":true,\"count\":" << actions.size();
                 break;
             }
-            case WorldMessages::GET_LABEL_POS_SNAPSHOT:
-            {
-                auto label_positions = world.GetLabelPosSnapshotCopy();
-                payload_fields << "\"positions\":";
-                AppendLabelPositions(payload_fields, label_positions);
-                break;
-            }
-            case WorldMessages::GET_TERRITORIES_SNAPSHOT:
-            {
-                auto territories = world.GetTerritoriesSnapshotCopy();
-                payload_fields << "\"territories\":";
-                AppendNumberArray(payload_fields, territories);
-                break;
-            }
-            case WorldMessages::GET_ARMIES_AVAILABLE_SNAPSHOT:
-            {
-                auto armies = world.GetArmiesAvailableSnapshotCopy();
-                payload_fields << "\"armies\":";
-                AppendNumberArray(payload_fields, armies);
-                break;
-            }
-            case WorldMessages::GET_DEFEATED:
-            {
-                auto defeated = world.GetDefeated();
-                payload_fields << "\"defeated\":";
-                AppendNumberArray(payload_fields, defeated);
-                break;
-            }
+
             case WorldMessages::GET_WORLD_SNAPSHOT:
             {
-                auto snapshot = world.GetWorldSnapshotCopy();
                 payload_fields << "\"world\":";
-                AppendNumberArray(payload_fields, snapshot);
+                AppendNumberArray(payload_fields, world.GetWorldSnapshotCopy());
                 break;
             }
+
             default:
-                std::cout << "Received IPC message of type " << *message_type << ".\n";
                 payload_fields << "\"ok\":true";
                 break;
             }
@@ -713,13 +676,17 @@ int main(int argc, char* argv[])
                 server.WriteExact("\n", 1);
             }
         }
-    });
+
+        running = false;
+        if (world_push_thread.joinable())
+            world_push_thread.join();
+        });
 
     accept_thread.join();
-    for (auto& thread : io_threads)
-    {
-        thread.join();
-    }
+
+    io_context.stop();
+    for (auto& t : io_threads)
+        t.join();
 
     return 0;
 }

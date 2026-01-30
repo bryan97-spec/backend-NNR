@@ -43,6 +43,7 @@ export class Room {
 
     private tickBuffer: TickRingBuffer;
     private tick_id: number = 0;
+    private lobby_tick_id: number = 0;
     /* =====================
      * Construction
      * ===================== */
@@ -66,13 +67,40 @@ export class Room {
 
         this.clientTickTimer = setInterval(async () => {
             try {
-                await this.clientTick();
+                const readyPlayers = Array
+                    .from(this.players.values())
+                    .filter(v => v === true)
+                    .length;
+
+                // No players → nothing to do
+                if (readyPlayers === 0) {
+                    return;
+                }
+
+                // Lobby phase
+                if (this.world.world_state < WorldState.Running) {
+                    this.lobby_tick_id++;
+
+                    const lobbyLimit = this.entity.lobby_secs * 5;
+                    const shouldStartWorld =
+                        this.lobby_tick_id >= lobbyLimit;
+
+                    if (shouldStartWorld) {
+                        this.world.startWorld();
+                        return; // world just started, skip this tick
+                    }
+                }
+
+                // Normal tick execution
                 this.tick_id++;
+                await this.clientTick();
+
             } catch (err) {
                 console.error("Room tick failed:", err);
             }
         }, this.CLIENT_TICK_INTERVAL_MS);
     }
+
 
     private stopClientTickLoop(): void {
         if (!this.clientTickTimer) return;
@@ -91,6 +119,8 @@ export class Room {
 
     static async getAllRooms(): Promise<Room[]> {
         const entities = await RoomEntity.findAll();
+
+        // start world automatically
         return entities.map(entity => new Room(entity));
     }
 
@@ -172,8 +202,9 @@ export class Room {
     /* =====================
      * Manage World as a Administrator
      * ===================== */
-    public async restartWorld(): Promise<WorldState> {
-        return await this.world.getWorldState();
+    public restartWorld(): WorldState {
+
+        return this.world.getWorldState();
     }
 
     /* =====================
@@ -222,8 +253,8 @@ export class Room {
         }
     }
 
-    async getWorldState(): Promise<WorldState> {
-        return await this.world.getWorldState();
+    getWorldState(): WorldState {
+        return this.world.getWorldState();
     }
 
     /* =====================
@@ -231,20 +262,45 @@ export class Room {
      * ===================== */
     async clientTick(): Promise<void> {
 
-        var tickMessage = {
-            type: WsMessageTypes.TICK,
-            tick_id: this.tick_id,
-            // action_vectors: ServerActionVector[];
-            action_vectors: [],
-            armies: [],
-            // armies: number[];
-            // captions: PlayerCaption[]
-            captions: [],
-            // defeated?: number[];
-            defeated: []
-        }
+        var tickMessage;
 
-        this.tickBuffer.push(tickMessage);
+        switch (this.world.world_state) {
+            case WorldState.InitPlayers:
+                tickMessage = {
+                    type: WsMessageTypes.TICK,
+                    tick_id: this.tick_id,
+                    // action_vectors: ServerActionVector[];
+                    action_vectors: [],
+                    armies: [],
+                    // armies: number[];
+                    // captions: PlayerCaption[]
+                    captions: [],
+                    // defeated?: number[];
+                    defeated: []
+                }
+                break;
+
+            case WorldState.Running: {
+                tickMessage = {
+                    type: WsMessageTypes.TICK,
+                    tick_id: this.tick_id,
+                    // action_vectors: ServerActionVector[];
+                    action_vectors: [],
+                    armies: [],
+                    // armies: number[];
+                    // captions: PlayerCaption[]
+                    captions: [],
+                    // defeated?: number[];
+                    defeated: []
+                }
+
+                this.tickBuffer.push(tickMessage);
+
+                break;
+            }
+            default:
+                break;
+        }
 
         this.broadcast(tickMessage);
 

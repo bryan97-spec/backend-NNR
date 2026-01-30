@@ -29,26 +29,23 @@ export class WorldBridge {
   private readonly ipc: IpcClient;
 
   public world_state: WorldState = WorldState.Invalid;
-  public 
 
   constructor(private readonly roomId: number) {
     this.ipc = new IpcClient({ roomId });
-    // this.ipc.on('tick', (message) => {
-    //   const state = typeof message === 'object' && message !== null && 'state' in message
-    //     ? (message as { state: unknown }).state
-    //     : message;
-    //   const payload: ServerMessage = {
-    //     type: WsMessageTypes.,
-    //     payload: {
-    //       world: {
-    //         state,
-    //       },
-    //     },
-    //   };
-    //   AppContext.roomManager
-    //     .get(this.roomId)
-    //     ?.broadcast(payload);
-    // });
+    this.ipc.on(
+      WorldMessages.GET_WORLD_SNAPSHOT.toString(),
+      (message: unknown) => {
+        if (typeof message !== 'object' || message === null) return;
+
+        const record = message as Record<string, unknown>;
+
+        if (typeof record.state === 'number') {
+          this.world_state = record.state as WorldState;
+        }
+
+        // const world = Array.isArray(record.world) ? record.world : [];
+      }
+    );
   }
 
   // handlePlayerInput(userId: string, input: PackedTickPayload): void {
@@ -59,11 +56,8 @@ export class WorldBridge {
     void this.ipc.sendAsync({ type: WorldMessages.ENTER_WORLD, userId });
   }
 
-  async getWorldState(): Promise<WorldState> {
-    const res = await this.ipc.sendAsync({
-      type: WorldMessages.GET_WORLD_STATE
-    });
-    return readWorldState(res);
+  getWorldState(): WorldState {
+    return this.world_state;
   }
 
   async startWorld(): Promise<WorldState> {
@@ -102,7 +96,7 @@ export class WorldBridge {
     //   'ok' in res ? Boolean((res as { ok: unknown }).ok) : false;
     // return { ok, count };
 
-    return {ok: true, count: 1}
+    return { ok: true, count: 1 }
   }
 
   async getNeighbours(playerNo: number): Promise<number[]> {

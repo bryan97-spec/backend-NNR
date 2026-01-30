@@ -17,8 +17,8 @@ enum class GameState : uint8_t
 {
     Invalid = 0,
     InitializingSharedState,
-    InitPlayers,
     InitializingWorldLogicCore,
+    InitPlayers,
     Running,
     Paused,
     Ending,

@@ -121,7 +121,7 @@ const enterRoom = async (req: Request, res: Response): Promise<Response> => {
     if (roomInstance == undefined) {
       throw new Error("no instance in room manager")
     } else {
-      var state = await roomInstance.getWorldState();
+      var state = roomInstance.getWorldState();
       if (state == WorldState.InitPlayers) {
         // await roomInstance.addPlayer(userName);
         await userModel.joinRoom(roomId);
